@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obstacle Avoidance Robot Competition - 80 Teams (Real-time Sync)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Chakra Petch (Esports/Tech TH), JetBrains Mono (Timer), Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#060b19',
+                            900: '#0a1228',
+                            800: '#101d3f',
+                            700: '#182b5c',
+                        },
+                        cyanTech: '#00f0ff',
+                        orangeTech: '#ff6b00',
+                    },
+                    fontFamily: {
+                        display: ['Chakra Petch', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Sarabun', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060b19;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(0, 240, 255, 0.09) 0%, transparent 40%),
+                radial-gradient(circle at 88% 12%, rgba(255, 107, 0, 0.09) 0%, transparent 40%),
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            color: #e2e8f0;
+        }
+        .tech-card {
+            background: rgba(10, 18, 40, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.18);
+        }
+        .tech-card-orange {
+            background: rgba(10, 18, 40, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 107, 0, 0.25);
+        }
+        .glow-cyan { box-shadow: 0 0 22px rgba(0, 240, 255, 0.22); }
+        .glow-orange { box-shadow: 0 0 22px rgba(255, 107, 0, 0.24); }
+        .text-glow-cyan { text-shadow: 0 0 18px rgba(0, 240, 255, 0.65); }
+        .text-glow-orange { text-shadow: 0 0 18px rgba(255, 107, 0, 0.65); }
+        .timer-digits { font-variant-numeric: tabular-nums; }
+        .field-focused-a { box-shadow: 0 0 0 2px #00f0ff, 0 0 28px rgba(0, 240, 255, 0.25); }
+        .field-focused-b { box-shadow: 0 0 0 2px #ff6b00, 0 0 28px rgba(255, 107, 0, 0.25); }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #060b19; }
+        ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideInRight 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-cyanTech selection:text-navy-950">
+
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-navy-950/92 backdrop-blur-md border-b border-cyanTech/25 shadow-xl">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+                <!-- Brand & Connection Status -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-navy-800 border border-cyanTech/60 flex items-center justify-center glow-cyan shrink-0">
+                        <svg class="w-6 h-6 text-cyanTech" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50">
+                                <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span id="syncStatusText">CONNECTING...</span>
+                            </span>
+                            <span id="lastUpdatedBadge" class="text-[11px] font-mono text-slate-400">อัปเดตล่าสุด: --:--:--</span>
+                        </div>
+                        <h1 class="font-display text-lg sm:text-xl font-bold text-white tracking-wide truncate mt-0.5">
+                            Obstacle Avoidance Robot <span class="text-cyanTech">80 Teams</span> <span class="text-orangeTech text-sm font-semibold">• 2 Fields Real-time</span>
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Room Code & Quick Actions -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Room Code Pill -->
+                    <div class="flex items-center gap-1.5 bg-navy-900 border border-cyanTech/35 rounded-xl px-3 py-1.5">
+                        <span class="text-[11px] font-display text-slate-400 uppercase">Room:</span>
+                        <input id="roomCodeInput" type="text" value="ROBOT80" maxlength="16" class="w-24 bg-transparent font-mono font-bold text-cyanTech text-xs uppercase focus:outline-none">
+                        <button onclick="window.joinRoom()" class="text-[11px] font-display font-bold px-2 py-0.5 rounded bg-cyanTech/20 hover:bg-cyanTech hover:text-navy-950 text-cyanTech transition">เข้าห้อง</button>
+                        <button onclick="window.copyRoomLink()" title="คัดลอกลิงก์ห้องสำหรับเปิดเครื่องอื่น" class="p-1 rounded hover:bg-navy-700 text-slate-300 hover:text-white transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <button onclick="window.exportCSV()" class="flex items-center gap-1.5 bg-cyanTech/15 hover:bg-cyanTech/25 text-cyanTech border border-cyanTech/55 font-display font-bold px-3.5 py-2 rounded-xl transition active:scale-95 text-xs sm:text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        CSV
+                    </button>
+
+                    <button onclick="window.openClearModal()" class="flex items-center gap-1.5 bg-orangeTech/15 hover:bg-orangeTech/30 text-orangeTech border border-orangeTech/55 font-display font-bold px-3.5 py-2 rounded-xl transition active:scale-95 text-xs sm:text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        รีเซ็ตข้อมูล
+                    </button>
+                </div>
+            </div>
+
+            <!-- View Mode Switcher & Shortcuts Bar -->
+            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-display text-slate-400 mr-1">โหมดหน้าจอ:</span>
+                    <button onclick="window.setViewMode('SPLIT')" id="modeSPLIT" class="px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-cyanTech text-navy-950">จอรวม (Split View)</button>
+                    <button onclick="window.setViewMode('A')" id="modeA" class="px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-cyanTech/30 text-cyanTech hover:bg-cyanTech/15">กรรมการสนาม A</button>
+                    <button onclick="window.setViewMode('B')" id="modeB" class="px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-orangeTech/30 text-orangeTech hover:bg-orangeTech/15">กรรมการสนาม B</button>
+                    <button onclick="window.setViewMode('LEADERBOARD')" id="modeLEADERBOARD" class="px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-amber-400/30 text-amber-300 hover:bg-amber-400/15">จอ Leaderboard ใหญ่</button>
+                </div>
+
+                <div class="hidden md:flex items-center gap-3 text-xs text-slate-400">
+                    <span>โฟกัสคีย์ลัด: <strong id="focusedFieldLabel" class="text-cyanTech font-display">สนาม A</strong></span>
+                    <span class="text-slate-700">|</span>
+                    <span><kbd class="px-1.5 py-0.5 rounded bg-navy-900 border border-cyanTech/40 text-cyanTech font-mono">SPACE</kbd> Start/Stop</span>
+                    <span><kbd class="px-1.5 py-0.5 rounded bg-navy-900 border border-orangeTech/40 text-orangeTech font-mono">R</kbd> Reset</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-24 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+
+        <!-- KPI Summary Strip -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="tech-card rounded-2xl p-4 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-cyanTech"></div>
+                <p class="text-[11px] font-display uppercase tracking-wider text-slate-400">ทีมทั้งหมด / แข่งแล้ว</p>
+                <p class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+                    <span id="statCompleted" class="text-emerald-400">0</span>
+                    <span class="text-base text-slate-400">/ 80 ทีม</span>
+                </p>
+            </div>
+            <div class="tech-card rounded-2xl p-4 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-sky-400"></div>
+                <p class="text-[11px] font-display uppercase tracking-wider text-slate-400">ความคืบหน้าสนาม A (T01–T40)</p>
+                <p class="font-display text-2xl sm:text-3xl font-bold text-cyanTech mt-1">
+                    <span id="statFieldA">0</span> <span class="text-sm text-slate-400">/ 40</span>
+                </p>
+            </div>
+            <div class="tech-card-orange rounded-2xl p-4 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-orangeTech"></div>
+                <p class="text-[11px] font-display uppercase tracking-wider text-slate-400">ความคืบหน้าสนาม B (T41–T80)</p>
+                <p class="font-display text-2xl sm:text-3xl font-bold text-orangeTech mt-1">
+                    <span id="statFieldB">0</span> <span class="text-sm text-slate-400">/ 40</span>
+                </p>
+            </div>
+            <div class="tech-card rounded-2xl p-4 relative overflow-hidden border-amber-400/30">
+                <div class="absolute top-0 left-0 w-1 h-full bg-amber-400"></div>
+                <p class="text-[11px] font-display uppercase tracking-wider text-slate-400">ผู้นำปัจจุบัน (Rank #1)</p>
+                <p class="font-display text-base sm:text-lg font-bold text-amber-300 mt-1 truncate" id="statLeader">ยังไม่มีผลการแข่งขัน</p>
+                <p class="font-mono text-xs text-slate-400 mt-0.5" id="statLeaderScore">-</p>
+            </div>
+        </section>
+
+        <!-- Dual Field Control Panels -->
+        <section id="fieldsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+            <!-- FIELD A PANEL (T01 - T40) -->
+            <div id="panelFieldA" onclick="window.setFocusedField('A')" class="tech-card rounded-2xl p-5 transition-all cursor-pointer field-focused-a">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-cyanTech/20 border border-cyanTech/60 text-cyanTech font-display font-bold text-sm">FIELD A</span>
+                        <div>
+                            <h2 class="font-display font-bold text-white text-base leading-tight">สนาม A (T01 – T40)</h2>
+                            <p class="text-[11px] text-slate-400">คลิกที่แผงนี้เพื่อโฟกัสคีย์ลัด Spacebar / R</p>
+                        </div>
+                    </div>
+                    <span id="badgeTimerA" class="text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-navy-950 border border-slate-600 text-slate-300">READY</span>
+                </div>
+
+                <!-- Timer A -->
+                <div class="bg-navy-950/90 border-2 border-cyanTech/45 rounded-2xl p-4 sm:p-5 text-center glow-cyan mb-4">
+                    <div class="font-mono timer-digits text-4xl sm:text-5xl xl:text-6xl font-extrabold text-cyanTech text-glow-cyan tracking-tight" id="displayTimerA">00:00.000</div>
+                    <div class="mt-2 pt-2 border-t border-slate-800 flex items-center justify-center gap-4 text-xs font-mono">
+                        <span class="text-slate-400">Penalty: <strong id="previewPenA" class="text-orangeTech">+0.000s</strong></span>
+                        <span class="text-slate-600">|</span>
+                        <span class="text-slate-200">Net Time: <strong id="previewNetA" class="text-white text-sm">0.000s</strong></span>
+                    </div>
+                </div>
+
+                <!-- Timer Buttons A -->
+                <div class="grid grid-cols-3 gap-2.5 mb-4">
+                    <button type="button" onclick="event.stopPropagation(); window.startTimer('A')" class="bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">▶ START</button>
+                    <button type="button" onclick="event.stopPropagation(); window.stopTimer('A')" class="bg-orangeTech hover:bg-orange-400 text-navy-950 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">⏸ STOP</button>
+                    <button type="button" onclick="event.stopPropagation(); window.resetTimer('A')" class="bg-navy-700 hover:bg-slate-600 text-white border border-slate-600 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">↺ RESET</button>
+                </div>
+
+                <!-- Team Select & Name Edit A -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-display text-cyanTech mb-1">เลือกทีมสนาม A (T01 – T40)</label>
+                        <select id="selectTeamA" onchange="window.onTeamSelectChange('A')" class="w-full bg-navy-950 border border-cyanTech/40 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:ring-2 focus:ring-cyanTech"></select>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input id="editNameA" type="text" placeholder="แก้ไขชื่อทีม / สังกัด..." class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanTech">
+                        <button type="button" onclick="event.stopPropagation(); window.updateTeamName('A')" class="bg-navy-800 hover:bg-cyanTech hover:text-navy-950 border border-cyanTech/40 text-cyanTech font-display font-bold px-3 py-2 rounded-xl text-xs transition whitespace-nowrap">บันทึกชื่อ</button>
+                    </div>
+
+                    <!-- Run Selector A -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btnRunA1" onclick="event.stopPropagation(); window.selectRun('A', 1)" class="py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-cyanTech/20 border-cyanTech text-cyanTech">RUN 1</button>
+                        <button type="button" id="btnRunA2" onclick="event.stopPropagation(); window.selectRun('A', 2)" class="py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-navy-950 border-slate-700 text-slate-400">RUN 2</button>
+                    </div>
+
+                    <!-- Distance & Penalty A -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-display text-cyanTech mb-1">ระยะทาง (เมตร)</label>
+                            <input id="distA" type="number" step="0.01" min="0" max="500" placeholder="เช่น 10.00" class="w-full bg-navy-950 border border-cyanTech/40 rounded-xl px-3 py-2 font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyanTech">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-display text-orangeTech mb-1">Penalty (ค่าปรับโทษ)</label>
+                            <div class="flex gap-1.5">
+                                <input id="penA" type="number" step="0.5" min="0" value="0" oninput="window.updateLiveNet('A')" class="w-full bg-navy-950 border border-orangeTech/50 rounded-xl px-3 py-2 font-mono font-bold text-orangeTech focus:outline-none focus:ring-2 focus:ring-orangeTech">
+                                <select id="penModeA" onchange="window.updateLiveNet('A')" class="bg-navy-950 border border-orangeTech/50 rounded-xl px-2 text-xs font-display font-bold text-orangeTech focus:outline-none">
+                                    <option value="sec">วิ.</option>
+                                    <option value="hit">ชน(+5)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Team Run Info A -->
+                    <div class="bg-navy-950/75 border border-slate-800 rounded-xl px-3 py-2 text-[11px] font-mono flex flex-wrap justify-between gap-2 text-slate-300">
+                        <span id="summaryTeamA" class="font-sans font-semibold text-white">T01</span>
+                        <div class="flex gap-3">
+                            <span id="summaryR1A">R1: -</span>
+                            <span id="summaryR2A">R2: -</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="event.stopPropagation(); window.saveResult('A')" class="w-full bg-gradient-to-r from-cyanTech to-sky-400 hover:from-white hover:to-cyanTech text-navy-950 font-display font-extrabold py-3 rounded-xl transition active:scale-[0.99] text-sm glow-cyan">
+                        💾 บันทึกผลสนาม A (<span id="saveRunLabelA">RUN 1</span>) • ซิงค์ทันที
+                    </button>
+                </div>
+            </div>
+
+            <!-- FIELD B PANEL (T41 - T80) -->
+            <div id="panelFieldB" onclick="window.setFocusedField('B')" class="tech-card-orange rounded-2xl p-5 transition-all cursor-pointer">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-orangeTech/20 border border-orangeTech/60 text-orangeTech font-display font-bold text-sm">FIELD B</span>
+                        <div>
+                            <h2 class="font-display font-bold text-white text-base leading-tight">สนาม B (T41 – T80)</h2>
+                            <p class="text-[11px] text-slate-400">คลิกที่แผงนี้เพื่อโฟกัสคีย์ลัด Spacebar / R</p>
+                        </div>
+                    </div>
+                    <span id="badgeTimerB" class="text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-navy-950 border border-slate-600 text-slate-300">READY</span>
+                </div>
+
+                <!-- Timer B -->
+                <div class="bg-navy-950/90 border-2 border-orangeTech/45 rounded-2xl p-4 sm:p-5 text-center glow-orange mb-4">
+                    <div class="font-mono timer-digits text-4xl sm:text-5xl xl:text-6xl font-extrabold text-orangeTech text-glow-orange tracking-tight" id="displayTimerB">00:00.000</div>
+                    <div class="mt-2 pt-2 border-t border-slate-800 flex items-center justify-center gap-4 text-xs font-mono">
+                        <span class="text-slate-400">Penalty: <strong id="previewPenB" class="text-cyanTech">+0.000s</strong></span>
+                        <span class="text-slate-600">|</span>
+                        <span class="text-slate-200">Net Time: <strong id="previewNetB" class="text-white text-sm">0.000s</strong></span>
+                    </div>
+                </div>
+
+                <!-- Timer Buttons B -->
+                <div class="grid grid-cols-3 gap-2.5 mb-4">
+                    <button type="button" onclick="event.stopPropagation(); window.startTimer('B')" class="bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">▶ START</button>
+                    <button type="button" onclick="event.stopPropagation(); window.stopTimer('B')" class="bg-orangeTech hover:bg-orange-400 text-navy-950 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">⏸ STOP</button>
+                    <button type="button" onclick="event.stopPropagation(); window.resetTimer('B')" class="bg-navy-700 hover:bg-slate-600 text-white border border-slate-600 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">↺ RESET</button>
+                </div>
+
+                <!-- Team Select & Name Edit B -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-display text-orangeTech mb-1">เลือกทีมสนาม B (T41 – T80)</label>
+                        <select id="selectTeamB" onchange="window.onTeamSelectChange('B')" class="w-full bg-navy-950 border border-orangeTech/40 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:ring-2 focus:ring-orangeTech"></select>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input id="editNameB" type="text" placeholder="แก้ไขชื่อทีม / สังกัด..." class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orangeTech">
+                        <button type="button" onclick="event.stopPropagation(); window.updateTeamName('B')" class="bg-navy-800 hover:bg-orangeTech hover:text-navy-950 border border-orangeTech/40 text-orangeTech font-display font-bold px-3 py-2 rounded-xl text-xs transition whitespace-nowrap">บันทึกชื่อ</button>
+                    </div>
+
+                    <!-- Run Selector B -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btnRunB1" onclick="event.stopPropagation(); window.selectRun('B', 1)" class="py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-orangeTech/20 border-orangeTech text-orangeTech">RUN 1</button>
+                        <button type="button" id="btnRunB2" onclick="event.stopPropagation(); window.selectRun('B', 2)" class="py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-navy-950 border-slate-700 text-slate-400">RUN 2</button>
+                    </div>
+
+                    <!-- Distance & Penalty B -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-display text-orangeTech mb-1">ระยะทาง (เมตร)</label>
+                            <input id="distB" type="number" step="0.01" min="0" max="500" placeholder="เช่น 10.00" class="w-full bg-navy-950 border border-orangeTech/40 rounded-xl px-3 py-2 font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-orangeTech">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-display text-cyanTech mb-1">Penalty (ค่าปรับโทษ)</label>
+                            <div class="flex gap-1.5">
+                                <input id="penB" type="number" step="0.5" min="0" value="0" oninput="window.updateLiveNet('B')" class="w-full bg-navy-950 border border-cyanTech/50 rounded-xl px-3 py-2 font-mono font-bold text-cyanTech focus:outline-none focus:ring-2 focus:ring-cyanTech">
+                                <select id="penModeB" onchange="window.updateLiveNet('B')" class="bg-navy-950 border border-cyanTech/50 rounded-xl px-2 text-xs font-display font-bold text-cyanTech focus:outline-none">
+                                    <option value="sec">วิ.</option>
+                                    <option value="hit">ชน(+5)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Team Run Info B -->
+                    <div class="bg-navy-950/75 border border-slate-800 rounded-xl px-3 py-2 text-[11px] font-mono flex flex-wrap justify-between gap-2 text-slate-300">
+                        <span id="summaryTeamB" class="font-sans font-semibold text-white">T41</span>
+                        <div class="flex gap-3">
+                            <span id="summaryR1B">R1: -</span>
+                            <span id="summaryR2B">R2: -</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="event.stopPropagation(); window.saveResult('B')" class="w-full bg-gradient-to-r from-orangeTech to-amber-500 hover:from-white hover:to-orangeTech text-navy-950 font-display font-extrabold py-3 rounded-xl transition active:scale-[0.99] text-sm glow-orange">
+                        💾 บันทึกผลสนาม B (<span id="saveRunLabelB">RUN 1</span>) • ซิงค์ทันที
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real-Time Leaderboard Section -->
+        <section id="leaderboardSection" class="tech-card rounded-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-cyanTech/20 bg-navy-900/75 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                        <span class="text-amber-400">🏆</span> REAL-TIME LEADERBOARD
+                        <span class="text-xs font-mono font-normal px-2 py-0.5 rounded bg-navy-950 border border-slate-700 text-cyanTech">Best Run Auto</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        เกณฑ์ตัดสิน: <span class="text-cyanTech font-semibold">1. ระยะทางมากสุด</span> → <span class="text-orangeTech font-semibold">2. Net Time (Time + Penalty) น้อยสุด</span>
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
+                    <!-- Field Filter -->
+                    <div class="inline-flex bg-navy-950 p-1 rounded-xl border border-slate-700">
+                        <button onclick="window.setFieldFilter('ALL')" id="filterFieldALL" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition bg-cyanTech text-navy-950">รวม 2 สนาม</button>
+                        <button onclick="window.setFieldFilter('A')" id="filterFieldA" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition text-slate-400 hover:text-cyanTech">สนาม A</button>
+                        <button onclick="window.setFieldFilter('B')" id="filterFieldB" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition text-slate-400 hover:text-orangeTech">สนาม B</button>
+                    </div>
+
+                    <!-- Search -->
+                    <div class="relative">
+                        <input type="text" id="searchInput" oninput="window.renderTable()" placeholder="ค้นหา T01 หรือชื่อทีม..." class="w-full sm:w-56 bg-navy-950 border border-slate-700 focus:border-cyanTech rounded-xl pl-9 pr-3 py-2 text-sm text-white focus:outline-none">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-navy-950 text-cyanTech font-display text-xs uppercase tracking-wider sticky top-0 z-10 border-b border-cyanTech/30">
+                        <tr>
+                            <th class="py-3.5 px-3 text-center w-20">อันดับ</th>
+                            <th class="py-3.5 px-3 text-center w-20">สนาม</th>
+                            <th class="py-3.5 px-3 text-center w-20">รหัส</th>
+                            <th class="py-3.5 px-3 min-w-[170px]">ชื่อทีม / สังกัด</th>
+                            <th class="py-3.5 px-3 text-right w-32">ระยะทางดีสุด</th>
+                            <th class="py-3.5 px-3 text-right w-36">Net Time ดีสุด</th>
+                            <th class="py-3.5 px-3 text-center min-w-[155px]">Run 1 (Dist / Net)</th>
+                            <th class="py-3.5 px-3 text-center min-w-[155px]">Run 2 (Dist / Net)</th>
+                            <th class="py-3.5 px-3 text-center w-28">สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody" class="divide-y divide-slate-800/80 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom Clear / Reset Modal -->
+    <div id="clearModal" class="fixed inset-0 bg-navy-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-navy-900 border border-orangeTech/60 rounded-2xl max-w-md w-full p-6 shadow-2xl glow-orange">
+            <h3 class="font-display text-xl font-bold text-white mb-2">ยืนยันการรีเซ็ตข้อมูลห้องแข่งขัน?</h3>
+            <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                ข้อมูลคะแนน Run 1, Run 2 และชื่อทีมทั้งหมด <strong>80 ทีม</strong> ในห้อง <strong id="modalRoomCode" class="text-cyanTech font-mono">ROBOT80</strong> จะถูกรีเซ็ตกลับเป็นค่าเริ่มต้นและซิงค์ไปยังทุกเครื่องที่เชื่อมต่ออยู่
+            </p>
+            <div class="flex justify-end gap-3">
+                <button onclick="window.closeClearModal()" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-white font-display font-bold text-sm transition">ยกเลิก</button>
+                <button onclick="window.confirmClearAll()" class="px-4 py-2 rounded-xl bg-orangeTech hover:bg-orange-400 text-navy-950 font-display font-bold text-sm transition">ยืนยันรีเซ็ตทั้งหมด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Modular SDK + Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- App State ---
+        const TOTAL_TEAMS = 80;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'obstacle-robot-80';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeRoom = null;
+
+        // Read initial room code from URL (?room=XXX) if present
+        const urlParams = new URLSearchParams(window.location.search);
+        let roomCode = (urlParams.get('room') || 'ROBOT80').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (!roomCode) roomCode = 'ROBOT80';
+        document.getElementById('roomCodeInput').value = roomCode;
+
+        let teams = createDefaultTeamsArray();
+        let viewMode = 'SPLIT'; // SPLIT | A | B | LEADERBOARD
+        let focusedField = 'A';
+        let leaderboardFieldFilter = 'ALL'; // ALL | A | B
+        const selectedRun = { A: 1, B: 1 };
+
+        // Independent High-Precision Timers (ms)
+        const timers = {
+            A: { running: false, startPerf: 0, elapsedMs: 0, rafId: null },
+            B: { running: false, startPerf: 0, elapsedMs: 0, rafId: null }
+        };
+
+        function createDefaultTeamsArray() {
+            const arr = [];
+            for (let i = 1; i <= TOTAL_TEAMS; i++) {
+                const field = i <= 40 ? 'A' : 'B';
+                arr.push({
+                    id: i,
+                    code: `T${String(i).padStart(2, '0')}`,
+                    field,
+                    name: `Robot Team ${String(i).padStart(2, '0')}`,
+                    run1: null,
+                    run2: null,
+                    best: null,
+                    updatedAt: 0
+                });
+            }
+            return arr;
+        }
+
+        function computeBestRun(team) {
+            const r1 = team.run1;
+            const r2 = team.run2;
+            if (!r1 && !r2) return null;
+            if (r1 && !r2) return { ...r1, runNum: 1 };
+            if (!r1 && r2) return { ...r2, runNum: 2 };
+            if (r1.distance > r2.distance) return { ...r1, runNum: 1 };
+            if (r2.distance > r1.distance) return { ...r2, runNum: 2 };
+            return r1.netTime <= r2.netTime ? { ...r1, runNum: 1 } : { ...r2, runNum: 2 };
+        }
+
+        // --- Sync Status UI ---
+        function setSyncBadge(state, text) {
+            const badge = document.getElementById('syncStatusBadge');
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncStatusText');
+            label.textContent = text;
+            if (state === 'live') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            } else if (state === 'syncing') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider rounded-full bg-cyanTech/20 text-cyanTech border border-cyanTech/50';
+                dot.className = 'w-2 h-2 rounded-full bg-cyanTech animate-ping';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider rounded-full bg-orangeTech/20 text-orangeTech border border-orangeTech/50';
+                dot.className = 'w-2 h-2 rounded-full bg-orangeTech';
+            }
+        }
+
+        function touchLastUpdated() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('lastUpdatedBadge').textContent = `อัปเดตล่าสุด: ${hh}:${mm}:${ss}`;
+        }
+
+        // --- Firebase Initialization & Real-time Listener ---
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    setSyncBadge('offline', 'LOCAL MODE');
+                    showToast('ไม่พบการตั้งค่า Firebase ระบบจะทำงานในโหมดเครื่องเดียวชั่วคราว', 'info');
+                    return;
+                }
+                const firebaseConfig = {
+  apiKey: "AIzaSyB3x7FXOhsQQrWx7pR2yuB-uXULw6mCw8A",
+  authDomain: "obstacle-avoiding-robot-c6e16.firebaseapp.com",
+  projectId: "obstacle-avoiding-robot-c6e16",
+  storageBucket: "obstacle-avoiding-robot-c6e16.firebasestorage.app",
+  messagingSenderId: "235137885165",
+  appId: "1:235137885165:web:decd574eb72035f25e7de4"
+};
+
+                subscribeToRoom(roomCode);
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setSyncBadge('offline', 'OFFLINE / ERROR');
+                showToast('เชื่อมต่อ Real-time ไม่สำเร็จ กรุณาลองรีเฟรชหน้า', 'error');
+            }
+        }
+
+        function getTeamsCollectionRef(room) {
+            // Strict RULE 1 public path
+            return collection(db, 'artifacts', appId, 'public', 'data', `robot80_${room}`);
+        }
+
+        function subscribeToRoom(room) {
+            if (!db || !currentUser) return;
+            if (unsubscribeRoom) unsubscribeRoom();
+
+            setSyncBadge('syncing', `SYNCING: ${room}`);
+            const colRef = getTeamsCollectionRef(room);
+
+            // Simple collection query (RULE 2) with error callback
+            unsubscribeRoom = onSnapshot(colRef, (snapshot) => {
+                const freshTeams = createDefaultTeamsArray();
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const idx = freshTeams.findIndex(t => t.id === Number(data.id));
+                    if (idx !== -1) {
+                        freshTeams[idx] = {
+                            ...freshTeams[idx],
+                            name: data.name ?? freshTeams[idx].name,
+                            run1: data.run1 ?? null,
+                            run2: data.run2 ?? null,
+                            best: computeBestRun({ run1: data.run1 ?? null, run2: data.run2 ?? null }),
+                            updatedAt: data.updatedAt ?? 0
+                        };
+                    }
+                });
+                teams = freshTeams;
+                populateSelects();
+                onTeamSelectChange('A');
+                onTeamSelectChange('B');
+                updateStats();
+                renderTable();
+                touchLastUpdated();
+                setSyncBadge('live', `LIVE CONNECTED • ${room}`);
+            }, (error) => {
+                console.error('Snapshot error:', error);
+                setSyncBadge('offline', 'SYNC ERROR');
+                showToast('เกิดข้อผิดพลาดในการซิงค์ข้อมูลแบบ Real-time', 'error');
+            });
+        }
+
+        async function saveTeamToCloud(team) {
+            if (!db || !currentUser) {
+                // Local fallback update
+                populateSelects();
+                onTeamSelectChange('A');
+                onTeamSelectChange('B');
+                updateStats();
+                renderTable();
+                touchLastUpdated();
+                return;
+            }
+            setSyncBadge('syncing', 'SAVING...');
+            const docRef = doc(getTeamsCollectionRef(roomCode), team.code);
+            await setDoc(docRef, {
+                id: team.id,
+                code: team.code,
+                field: team.field,
+                name: team.name,
+                run1: team.run1,
+                run2: team.run2,
+                best: team.best,
+                updatedAt: Date.now()
+            });
+        }
+
+        window.joinRoom = function () {
+            const raw = document.getElementById('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+            if (!raw) {
+                showToast('กรุณาระบุรหัสห้องแข่งขัน (เช่น ROBOT80)', 'error');
+                return;
+            }
+            roomCode = raw;
+            document.getElementById('roomCodeInput').value = roomCode;
+            subscribeToRoom(roomCode);
+            showToast(`เข้าสู่ห้องแข่งขัน "${roomCode}" แล้ว`, 'info');
+        };
+
+        window.copyRoomLink = function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', roomCode);
+            const textToCopy = `${url.toString()} (Room: ${roomCode})`;
+            const temp = document.createElement('textarea');
+            temp.value = textToCopy;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`คัดลอกลิงก์ห้อง ${roomCode} แล้ว!\nนำไปเปิดบนเครื่องอื่นเพื่อซิงค์ข้อมูลตรงกันได้ทันที`, 'success');
+            } catch (e) {
+                showToast(`รหัสห้องแข่งขัน: ${roomCode}`, 'info');
+            }
+            document.body.removeChild(temp);
+        };
+
+        // --- View Mode & Focus ---
+        window.setViewMode = function (mode) {
+            viewMode = mode;
+            const modes = ['SPLIT', 'A', 'B', 'LEADERBOARD'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`mode${m}`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = m === 'B'
+                        ? 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-orangeTech text-navy-950'
+                        : m === 'LEADERBOARD'
+                            ? 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-amber-400 text-navy-950'
+                            : 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-cyanTech text-navy-950';
+                } else {
+                    btn.className = m === 'B'
+                        ? 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-orangeTech/30 text-orangeTech hover:bg-orangeTech/15'
+                        : m === 'LEADERBOARD'
+                            ? 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-amber-400/30 text-amber-300 hover:bg-amber-400/15'
+                            : 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-cyanTech/30 text-cyanTech hover:bg-cyanTech/15';
+                }
+            });
+
+            const container = document.getElementById('fieldsContainer');
+            const pA = document.getElementById('panelFieldA');
+            const pB = document.getElementById('panelFieldB');
+
+            if (mode === 'SPLIT') {
+                container.className = 'grid grid-cols-1 lg:grid-cols-2 gap-5';
+                pA.classList.remove('hidden');
+                pB.classList.remove('hidden');
+            } else if (mode === 'A') {
+                container.className = 'grid grid-cols-1 max-w-2xl mx-auto gap-5';
+                pA.classList.remove('hidden');
+                pB.classList.add('hidden');
+                window.setFocusedField('A');
+            } else if (mode === 'B') {
+                container.className = 'grid grid-cols-1 max-w-2xl mx-auto gap-5';
+                pA.classList.add('hidden');
+                pB.classList.remove('hidden');
+                window.setFocusedField('B');
+            } else {
+                container.className = 'hidden';
+            }
+        };
+
+        window.setFocusedField = function (field) {
+            focusedField = field;
+            const pA = document.getElementById('panelFieldA');
+            const pB = document.getElementById('panelFieldB');
+            const label = document.getElementById('focusedFieldLabel');
+            if (field === 'A') {
+                pA.classList.add('field-focused-a');
+                pB.classList.remove('field-focused-b');
+                label.textContent = 'สนาม A';
+                label.className = 'text-cyanTech font-display';
+            } else {
+                pB.classList.add('field-focused-b');
+                pA.classList.remove('field-focused-a');
+                label.textContent = 'สนาม B';
+                label.className = 'text-orangeTech font-display';
+            }
+        };
+
+        // --- High Precision Stopwatches ---
+        function formatMs(ms) {
+            const total = Math.max(0, Math.floor(ms));
+            const m = Math.floor(total / 60000);
+            const s = Math.floor((total % 60000) / 1000);
+            const msPart = total % 1000;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(msPart).padStart(3, '0')}`;
+        }
+
+        function getPenaltySeconds(field) {
+            const val = parseFloat(document.getElementById(`pen${field}`).value);
+            if (isNaN(val) || val < 0) return 0;
+            const mode = document.getElementById(`penMode${field}`).value;
+            return mode === 'hit' ? val * 5 : val;
+        }
+
+        window.updateLiveNet = function (field) {
+            const rawSec = timers[field].elapsedMs / 1000;
+            const penSec = getPenaltySeconds(field);
+            document.getElementById(`previewPen${field}`).textContent = `+${penSec.toFixed(3)}s`;
+            document.getElementById(`previewNet${field}`).textContent = `${(rawSec + penSec).toFixed(3)}s`;
+        };
+
+        function tickField(field) {
+            const t = timers[field];
+            if (!t.running) return;
+            t.elapsedMs = performance.now() - t.startPerf;
+            document.getElementById(`displayTimer${field}`).textContent = formatMs(t.elapsedMs);
+            window.updateLiveNet(field);
+            t.rafId = requestAnimationFrame(() => tickField(field));
+        }
+
+        window.startTimer = function (field) {
+            const t = timers[field];
+            if (t.running) return;
+            t.running = true;
+            t.startPerf = performance.now() - t.elapsedMs;
+            const badge = document.getElementById(`badgeTimer${field}`);
+            badge.textContent = 'RUNNING';
+            badge.className = 'text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 animate-pulse';
+            t.rafId = requestAnimationFrame(() => tickField(field));
+        };
+
+        window.stopTimer = function (field) {
+            const t = timers[field];
+            if (!t.running) return;
+            t.running = false;
+            cancelAnimationFrame(t.rafId);
+            t.elapsedMs = performance.now() - t.startPerf;
+            document.getElementById(`displayTimer${field}`).textContent = formatMs(t.elapsedMs);
+            window.updateLiveNet(field);
+            const badge = document.getElementById(`badgeTimer${field}`);
+            badge.textContent = 'STOPPED';
+            badge.className = 'text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orangeTech/20 border border-orangeTech text-orangeTech';
+        };
+
+        window.resetTimer = function (field) {
+            const t = timers[field];
+            t.running = false;
+            cancelAnimationFrame(t.rafId);
+            t.elapsedMs = 0;
+            document.getElementById(`displayTimer${field}`).textContent = '00:00.000';
+            window.updateLiveNet(field);
+            const badge = document.getElementById(`badgeTimer${field}`);
+            badge.textContent = 'READY';
+            badge.className = 'text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-navy-950 border border-slate-600 text-slate-300';
+        };
+
+        // Keyboard Shortcuts: Spacebar = Start/Stop, R = Reset
+        window.addEventListener('keydown', (e) => {
+            const tag = document.activeElement.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (viewMode === 'LEADERBOARD') return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (timers[focusedField].running) window.stopTimer(focusedField);
+                else window.startTimer(focusedField);
+            } else if (e.key === 'r' || e.key === 'R') {
+                e.preventDefault();
+                window.resetTimer(focusedField);
+            }
+        });
+
+        // --- Form & Team Actions ---
+        function populateSelects() {
+            ['A', 'B'].forEach(field => {
+                const select = document.getElementById(`selectTeam${field}`);
+                const prev = select.value;
+                select.innerHTML = '';
+                teams.filter(t => t.field === field).forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.id;
+                    opt.textContent = `${t.code} - ${t.name}${t.best ? ' ✓' : ''}`;
+                    select.appendChild(opt);
+                });
+                if (prev && [...select.options].some(o => o.value === prev)) {
+                    select.value = prev;
+                }
+            });
+        }
+
+        window.onTeamSelectChange = function (field) {
+            const id = Number(document.getElementById(`selectTeam${field}`).value);
+            const team = teams.find(t => t.id === id);
+            if (!team) return;
+            document.getElementById(`summaryTeam${field}`).textContent = `${team.code} (${team.name})`;
+            document.getElementById(`summaryR1${field}`).textContent = team.run1 ? `R1: ${team.run1.distance.toFixed(2)}m/${team.run1.netTime.toFixed(3)}s` : 'R1: -';
+            document.getElementById(`summaryR2${field}`).textContent = team.run2 ? `R2: ${team.run2.distance.toFixed(2)}m/${team.run2.netTime.toFixed(3)}s` : 'R2: -';
+        };
+
+        window.selectRun = function (field, num) {
+            selectedRun[field] = num;
+            const b1 = document.getElementById(`btnRun${field}1`);
+            const b2 = document.getElementById(`btnRun${field}2`);
+            const activeClass = field === 'A'
+                ? 'py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-cyanTech/20 border-cyanTech text-cyanTech'
+                : 'py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-orangeTech/20 border-orangeTech text-orangeTech';
+            const idleClass = 'py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-navy-950 border-slate-700 text-slate-400';
+            b1.className = num === 1 ? activeClass : idleClass;
+            b2.className = num === 2 ? activeClass : idleClass;
+            document.getElementById(`saveRunLabel${field}`).textContent = `RUN ${num}`;
+        };
+
+        window.updateTeamName = async function (field) {
+            const id = Number(document.getElementById(`selectTeam${field}`).value);
+            const input = document.getElementById(`editName${field}`);
+            const newName = input.value.trim();
+            if (!newName) {
+                showToast('กรุณากรอกชื่อทีมใหม่ก่อนกดบันทึกชื่อ', 'error');
+                return;
+            }
+            const team = teams.find(t => t.id === id);
+            if (!team) return;
+            team.name = newName;
+            input.value = '';
+            try {
+                await saveTeamToCloud(team);
+                showToast(`อัปเดตชื่อ ${team.code} เป็น "${newName}" และซิงค์แล้ว`, 'success');
+            } catch (e) {
+                console.error(e);
+                showToast('บันทึกชื่อทีมไม่สำเร็จ', 'error');
+            }
+        };
+
+        window.saveResult = async function (field) {
+            window.stopTimer(field);
+            const id = Number(document.getElementById(`selectTeam${field}`).value);
+            const distVal = parseFloat(document.getElementById(`dist${field}`).value);
+            if (isNaN(distVal) || distVal < 0) {
+                showToast(`สนาม ${field}: กรุณาระบุระยะทางให้ถูกต้อง (≥ 0)`, 'error');
+                document.getElementById(`dist${field}`).focus();
+                return;
+            }
+
+            const rawTime = parseFloat((timers[field].elapsedMs / 1000).toFixed(3));
+            const penalty = parseFloat(getPenaltySeconds(field).toFixed(3));
+            const netTime = parseFloat((rawTime + penalty).toFixed(3));
+            const runNum = selectedRun[field];
+
+            const team = teams.find(t => t.id === id);
+            if (!team) return;
+
+            const record = { distance: distVal, rawTime, penalty, netTime };
+            if (runNum === 1) team.run1 = record;
+            else team.run2 = record;
+            team.best = computeBestRun(team);
+
+            try {
+                await saveTeamToCloud(team);
+                showToast(`บันทึก ${team.code} [RUN ${runNum}] สนาม ${field} สำเร็จ!\nระยะทาง: ${distVal.toFixed(2)}m | Net Time: ${netTime.toFixed(3)}s`, 'success');
+                document.getElementById(`dist${field}`).value = '';
+                document.getElementById(`pen${field}`).value = '0';
+                window.resetTimer(field);
+            } catch (e) {
+                console.error(e);
+                showToast('บันทึกผลไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
+            }
+        };
+
+        // --- Leaderboard & Stats ---
+        function getSortedTeams(list) {
+            return [...list].sort((a, b) => {
+                if (a.best && !b.best) return -1;
+                if (!a.best && b.best) return 1;
+                if (!a.best && !b.best) return a.id - b.id;
+                if (b.best.distance !== a.best.distance) return b.best.distance - a.best.distance;
+                return a.best.netTime - b.best.netTime;
+            });
+        }
+
+        function updateStats() {
+            const done = teams.filter(t => t.best !== null);
+            const doneA = done.filter(t => t.field === 'A').length;
+            const doneB = done.filter(t => t.field === 'B').length;
+            document.getElementById('statCompleted').textContent = done.length;
+            document.getElementById('statFieldA').textContent = doneA;
+            document.getElementById('statFieldB').textContent = doneB;
+
+            const sorted = getSortedTeams(done);
+            if (sorted.length > 0) {
+                const top = sorted[0];
+                document.getElementById('statLeader').textContent = `${top.code} - ${top.name}`;
+                document.getElementById('statLeaderScore').textContent = `${top.best.distance.toFixed(2)} m | ${top.best.netTime.toFixed(3)} s (สนาม ${top.field})`;
+            } else {
+                document.getElementById('statLeader').textContent = 'ยังไม่มีผลการแข่งขัน';
+                document.getElementById('statLeaderScore').textContent = '-';
+            }
+        }
+
+        window.setFieldFilter = function (f) {
+            leaderboardFieldFilter = f;
+            ['ALL', 'A', 'B'].forEach(key => {
+                const btn = document.getElementById(`filterField${key}`);
+                if (key === f) {
+                    btn.className = key === 'B'
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-display font-bold transition bg-orangeTech text-navy-950'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-display font-bold transition bg-cyanTech text-navy-950';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-display font-bold transition text-slate-400 hover:text-white';
+                }
+            });
+            window.renderTable();
+        };
+
+        window.renderTable = function () {
+            const search = document.getElementById('searchInput').value.trim().toLowerCase();
+            let list = teams;
+            if (leaderboardFieldFilter !== 'ALL') list = teams.filter(t => t.field === leaderboardFieldFilter);
+
+            const sorted = getSortedTeams(list);
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            let rankCounter = 0;
+            sorted.forEach(t => {
+                if (t.best) rankCounter++;
+                const rank = t.best ? rankCounter : null;
+
+                if (search && !t.code.toLowerCase().includes(search) && !t.name.toLowerCase().includes(search)) {
+                    return;
+                }
+
+                let rowClass = 'hover:bg-navy-800/80 transition';
+                let rankBadge = '<span class="text-slate-500 font-mono">-</span>';
+                if (rank === 1) {
+                    rowClass = 'bg-amber-500/15 hover:bg-amber-500/20 border-l-4 border-amber-400';
+                    rankBadge = '<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-400 text-navy-950 font-display font-extrabold">1</span>';
+                } else if (rank === 2) {
+                    rowClass = 'bg-slate-400/15 hover:bg-slate-400/20 border-l-4 border-slate-300';
+                    rankBadge = '<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-300 text-navy-950 font-display font-extrabold">2</span>';
+                } else if (rank === 3) {
+                    rowClass = 'bg-orangeTech/15 hover:bg-orangeTech/20 border-l-4 border-orangeTech';
+                    rankBadge = '<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-orangeTech text-navy-950 font-display font-extrabold">3</span>';
+                } else if (rank) {
+                    rankBadge = `<span class="font-display font-bold text-slate-200">${rank}</span>`;
+                }
+
+                const fieldBadge = t.field === 'A'
+                    ? '<span class="px-2 py-0.5 rounded text-[11px] font-display font-bold bg-cyanTech/15 text-cyanTech border border-cyanTech/40">A</span>'
+                    : '<span class="px-2 py-0.5 rounded text-[11px] font-display font-bold bg-orangeTech/15 text-orangeTech border border-orangeTech/40">B</span>';
+
+                const fmtRun = (r, num) => {
+                    if (!r) return '<span class="text-slate-600">-</span>';
+                    const isBest = t.best && t.best.runNum === num;
+                    const color = isBest ? 'text-cyanTech font-bold' : 'text-slate-400';
+                    return `<div class="font-mono text-xs ${color}">${r.distance.toFixed(2)}m / ${r.netTime.toFixed(3)}s${isBest ? ' ★' : ''}</div>
+                            <div class="text-[10px] text-slate-500 font-mono">(Raw ${r.rawTime.toFixed(3)} + Pen ${r.penalty.toFixed(1)})</div>`;
+                };
+
+                const statusBadge = t.best
+                    ? '<span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-display font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">แข่งแล้ว</span>'
+                    : '<span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-display font-semibold bg-navy-950 text-slate-400 border border-slate-700">รอลงสนาม</span>';
+
+                const tr = document.createElement('tr');
+                tr.className = rowClass;
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-center">${rankBadge}</td>
+                    <td class="py-3 px-3 text-center">${fieldBadge}</td>
+                    <td class="py-3 px-3 text-center font-mono font-bold text-white">${t.code}</td>
+                    <td class="py-3 px-3 font-semibold text-white">${t.name}</td>
+                    <td class="py-3 px-3 text-right font-mono font-bold text-base ${t.best ? 'text-cyanTech' : 'text-slate-600'}">${t.best ? t.best.distance.toFixed(2) + ' m' : '-'}</td>
+                    <td class="py-3 px-3 text-right font-mono font-bold text-base ${t.best ? 'text-orangeTech' : 'text-slate-600'}">${t.best ? t.best.netTime.toFixed(3) + ' s' : '-'}</td>
+                    <td class="py-3 px-3 text-center">${fmtRun(t.run1, 1)}</td>
+                    <td class="py-3 px-3 text-center">${fmtRun(t.run2, 2)}</td>
+                    <td class="py-3 px-3 text-center">${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        // --- CSV Export (UTF-8 BOM) ---
+        window.exportCSV = function () {
+            const sorted = getSortedTeams(teams);
+            let csv = '\uFEFFอันดับ,สนาม,รหัสทีม,ชื่อทีม,ระยะทางดีที่สุด (ม.),Net Time ดีที่สุด (วิ.),รอบดีสุด,R1 ระยะทาง,R1 Raw,R1 Penalty,R1 Net,R2 ระยะทาง,R2 Raw,R2 Penalty,R2 Net,สถานะ\n';
+            sorted.forEach((t, idx) => {
+                const rank = t.best ? idx + 1 : '-';
+                const name = t.name.replace(/"/g, '""');
+                csv += `${rank},${t.field},${t.code},"${name}",${t.best ? t.best.distance.toFixed(2) : ''},${t.best ? t.best.netTime.toFixed(3) : ''},${t.best ? 'Run ' + t.best.runNum : ''},` +
+                       `${t.run1 ? t.run1.distance.toFixed(2) : ''},${t.run1 ? t.run1.rawTime.toFixed(3) : ''},${t.run1 ? t.run1.penalty.toFixed(3) : ''},${t.run1 ? t.run1.netTime.toFixed(3) : ''},` +
+                       `${t.run2 ? t.run2.distance.toFixed(2) : ''},${t.run2 ? t.run2.rawTime.toFixed(3) : ''},${t.run2 ? t.run2.penalty.toFixed(3) : ''},${t.run2 ? t.run2.netTime.toFixed(3) : ''},${t.best ? 'แข่งแล้ว' : 'รอลงสนาม'}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Obstacle_Robot_80Teams_${roomCode}_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์ CSV (รองรับภาษาไทยใน Excel) เรียบร้อยแล้ว', 'success');
+        };
+
+        // --- Modal & Toast ---
+        window.openClearModal = function () {
+            document.getElementById('modalRoomCode').textContent = roomCode;
+            const m = document.getElementById('clearModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+        window.closeClearModal = function () {
+            const m = document.getElementById('clearModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+        window.confirmClearAll = async function () {
+            window.closeClearModal();
+            window.resetTimer('A');
+            window.resetTimer('B');
+            const fresh = createDefaultTeamsArray();
+            teams = fresh;
+            if (db && currentUser) {
+                setSyncBadge('syncing', 'RESETTING ROOM...');
+                try {
+                    const promises = fresh.map(t => setDoc(doc(getTeamsCollectionRef(roomCode), t.code), t));
+                    await Promise.all(promises);
+                    showToast(`รีเซ็ตข้อมูลห้อง ${roomCode} ทั้งหมด 80 ทีมเรียบร้อย`, 'info');
+                } catch (e) {
+                    console.error(e);
+                    showToast('รีเซ็ตข้อมูลบางส่วนไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
+                }
+            } else {
+                populateSelects();
+                onTeamSelectChange('A');
+                onTeamSelectChange('B');
+                updateStats();
+                renderTable();
+                showToast('รีเซ็ตข้อมูลเรียบร้อย (Local Mode)', 'info');
+            }
+        };
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-navy-900 border-emerald-400 text-emerald-300',
+                error: 'bg-navy-900 border-orangeTech text-orangeTech',
+                info: 'bg-navy-900 border-cyanTech text-cyanTech'
+            };
+            toast.className = `toast-enter pointer-events-auto rounded-xl px-4 py-3 border-l-4 shadow-2xl text-sm font-medium whitespace-pre-line ${styles[type] || styles.info}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3500);
+        }
+
+        // Boot
+        populateSelects();
+        onTeamSelectChange('A');
+        onTeamSelectChange('B');
+        updateStats();
+        renderTable();
+        initFirebase();
+    </script>
+</body>
+</html>
