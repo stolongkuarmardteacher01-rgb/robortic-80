@@ -1,1075 +1,982 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Obstacle Avoidance Robot Competition - 80 Teams (Real-time Sync)</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Chakra Petch (Esports/Tech TH), JetBrains Mono (Timer), Sarabun -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        navy: {
-                            950: '#060b19',
-                            900: '#0a1228',
-                            800: '#101d3f',
-                            700: '#182b5c',
-                        },
-                        cyanTech: '#00f0ff',
-                        orangeTech: '#ff6b00',
-                    },
-                    fontFamily: {
-                        display: ['Chakra Petch', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                        sans: ['Sarabun', 'sans-serif'],
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoboTrack Pro — จัดการแข่งขันหุ่นยนต์หลบหลีกสิ่งกีดขวาง (เวลา & ระยะทาง)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Thai', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            tech: {
+              bg: '#060a12',
+              panel: '#0c1322',
+              card: '#111b2e',
+              border: '#1e2f4d',
+              cyan: '#00e5ff',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
             }
+          }
         }
-    </script>
-    <style>
-        body {
-            background-color: #060b19;
-            background-image:
-                radial-gradient(circle at 12% 10%, rgba(0, 240, 255, 0.09) 0%, transparent 40%),
-                radial-gradient(circle at 88% 12%, rgba(255, 107, 0, 0.09) 0%, transparent 40%),
-                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
-            color: #e2e8f0;
-        }
-        .tech-card {
-            background: rgba(10, 18, 40, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 240, 255, 0.18);
-        }
-        .tech-card-orange {
-            background: rgba(10, 18, 40, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 107, 0, 0.25);
-        }
-        .glow-cyan { box-shadow: 0 0 22px rgba(0, 240, 255, 0.22); }
-        .glow-orange { box-shadow: 0 0 22px rgba(255, 107, 0, 0.24); }
-        .text-glow-cyan { text-shadow: 0 0 18px rgba(0, 240, 255, 0.65); }
-        .text-glow-orange { text-shadow: 0 0 18px rgba(255, 107, 0, 0.65); }
-        .timer-digits { font-variant-numeric: tabular-nums; }
-        .field-focused-a { box-shadow: 0 0 0 2px #00f0ff, 0 0 28px rgba(0, 240, 255, 0.25); }
-        .field-focused-b { box-shadow: 0 0 0 2px #ff6b00, 0 0 28px rgba(255, 107, 0, 0.25); }
-
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #060b19; }
-        ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
-
-        @keyframes slideInRight {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        .toast-enter { animation: slideInRight 0.25s ease-out forwards; }
-    </style>
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap');
+    body {
+      background-color: #060a12;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.07), transparent 35%),
+        linear-gradient(rgba(30, 47, 77, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 47, 77, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #e2e8f0;
+    }
+    .glow-cyan { box-shadow: 0 0 24px rgba(0, 229, 255, 0.18); }
+    .timer-digits { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0c1322; }
+    ::-webkit-scrollbar-thumb { background: #1e2f4d; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2d4670; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans selection:bg-cyanTech selection:text-navy-950">
+<body class="min-h-screen font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
-    <!-- Sticky Top Header -->
-    <header class="sticky top-0 z-30 bg-navy-950/92 backdrop-blur-md border-b border-cyanTech/25 shadow-xl">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3">
-            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-                <!-- Brand & Connection Status -->
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-navy-800 border border-cyanTech/60 flex items-center justify-center glow-cyan shrink-0">
-                        <svg class="w-6 h-6 text-cyanTech" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50">
-                                <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                                <span id="syncStatusText">CONNECTING...</span>
-                            </span>
-                            <span id="lastUpdatedBadge" class="text-[11px] font-mono text-slate-400">อัปเดตล่าสุด: --:--:--</span>
-                        </div>
-                        <h1 class="font-display text-lg sm:text-xl font-bold text-white tracking-wide truncate mt-0.5">
-                            Obstacle Avoidance Robot <span class="text-cyanTech">80 Teams</span> <span class="text-orangeTech text-sm font-semibold">• 2 Fields Real-time</span>
-                        </h1>
-                    </div>
-                </div>
-
-                <!-- Room Code & Quick Actions -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <!-- Room Code Pill -->
-                    <div class="flex items-center gap-1.5 bg-navy-900 border border-cyanTech/35 rounded-xl px-3 py-1.5">
-                        <span class="text-[11px] font-display text-slate-400 uppercase">Room:</span>
-                        <input id="roomCodeInput" type="text" value="ROBOT80" maxlength="16" class="w-24 bg-transparent font-mono font-bold text-cyanTech text-xs uppercase focus:outline-none">
-                        <button onclick="window.joinRoom()" class="text-[11px] font-display font-bold px-2 py-0.5 rounded bg-cyanTech/20 hover:bg-cyanTech hover:text-navy-950 text-cyanTech transition">เข้าห้อง</button>
-                        <button onclick="window.copyRoomLink()" title="คัดลอกลิงก์ห้องสำหรับเปิดเครื่องอื่น" class="p-1 rounded hover:bg-navy-700 text-slate-300 hover:text-white transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                            </svg>
-                        </button>
-                    </div>
-
-                    <button onclick="window.exportCSV()" class="flex items-center gap-1.5 bg-cyanTech/15 hover:bg-cyanTech/25 text-cyanTech border border-cyanTech/55 font-display font-bold px-3.5 py-2 rounded-xl transition active:scale-95 text-xs sm:text-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                        </svg>
-                        CSV
-                    </button>
-
-                    <button onclick="window.openClearModal()" class="flex items-center gap-1.5 bg-orangeTech/15 hover:bg-orangeTech/30 text-orangeTech border border-orangeTech/55 font-display font-bold px-3.5 py-2 rounded-xl transition active:scale-95 text-xs sm:text-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                        </svg>
-                        รีเซ็ตข้อมูล
-                    </button>
-                </div>
-            </div>
-
-            <!-- View Mode Switcher & Shortcuts Bar -->
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs font-display text-slate-400 mr-1">โหมดหน้าจอ:</span>
-                    <button onclick="window.setViewMode('SPLIT')" id="modeSPLIT" class="px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-cyanTech text-navy-950">จอรวม (Split View)</button>
-                    <button onclick="window.setViewMode('A')" id="modeA" class="px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-cyanTech/30 text-cyanTech hover:bg-cyanTech/15">กรรมการสนาม A</button>
-                    <button onclick="window.setViewMode('B')" id="modeB" class="px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-orangeTech/30 text-orangeTech hover:bg-orangeTech/15">กรรมการสนาม B</button>
-                    <button onclick="window.setViewMode('LEADERBOARD')" id="modeLEADERBOARD" class="px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-amber-400/30 text-amber-300 hover:bg-amber-400/15">จอ Leaderboard ใหญ่</button>
-                </div>
-
-                <div class="hidden md:flex items-center gap-3 text-xs text-slate-400">
-                    <span>โฟกัสคีย์ลัด: <strong id="focusedFieldLabel" class="text-cyanTech font-display">สนาม A</strong></span>
-                    <span class="text-slate-700">|</span>
-                    <span><kbd class="px-1.5 py-0.5 rounded bg-navy-900 border border-cyanTech/40 text-cyanTech font-mono">SPACE</kbd> Start/Stop</span>
-                    <span><kbd class="px-1.5 py-0.5 rounded bg-navy-900 border border-orangeTech/40 text-orangeTech font-mono">R</kbd> Reset</span>
-                </div>
-            </div>
+    <!-- Header -->
+    <header class="bg-tech-panel/90 backdrop-blur border border-tech-border rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 glow-cyan">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shrink-0">
+          R1
         </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
+            RoboTrack Pro
+            <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">DARK TECH</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">ระบบจัดการแข่งขันหุ่นยนต์หลบหลีกสิ่งกีดขวาง • จับเวลา Run 1 & ระยะทาง (m / cm) • 2 สนาม</p>
+        </div>
+      </div>
+
+      <!-- Device Role Selector & Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-tech-bg/90 border border-tech-border rounded-xl px-2.5 py-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="syncDot"></span>
+          <label for="deviceRole" class="text-[11px] text-slate-400 whitespace-nowrap">โหมดเครื่อง:</label>
+          <select id="deviceRole" class="bg-transparent text-xs font-semibold text-cyan-300 focus:outline-none cursor-pointer">
+            <option value="ALL" class="bg-slate-900">Master (ทั้งหมด A+B)</option>
+            <option value="A" class="bg-slate-900">เครื่องจับเวลา สนาม A</option>
+            <option value="B" class="bg-slate-900">เครื่องจับเวลา สนาม B</option>
+            <option value="BOARD" class="bg-slate-900">จอแสดงผลอันดับ (TV)</option>
+          </select>
+        </div>
+
+        <button id="btnSyncModal" class="px-3 py-2 rounded-xl text-xs font-semibold bg-tech-card hover:bg-slate-800 text-cyan-300 border border-cyan-500/30 transition flex items-center gap-1.5">
+          <span>⇄</span> ซิงค์หลายเครื่อง
+        </button>
+
+        <button id="btnExportCSV" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
+          <span>↓</span> ส่งออก CSV
+        </button>
+      </div>
     </header>
 
-    <!-- Toast Container -->
-    <div id="toastContainer" class="fixed top-24 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <!-- Stats Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="statsRow">
+      <div class="bg-tech-panel border border-tech-border rounded-2xl p-4">
+        <div class="text-xs text-slate-400">ทีมทั้งหมด</div>
+        <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white mt-1" id="statTotal">50</div>
+        <div class="text-[11px] text-slate-500 mt-1" id="statSplit">สนาม A: 25 • สนาม B: 25</div>
+      </div>
+      <div class="bg-tech-panel border border-tech-border rounded-2xl p-4">
+        <div class="text-xs text-slate-400">แข่งเสร็จแล้ว (Run 1)</div>
+        <div class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400 mt-1" id="statDone">0</div>
+        <div class="text-[11px] text-slate-500 mt-1" id="statPending">รอลงสนาม: 50 ทีม</div>
+      </div>
+      <div class="bg-tech-panel border border-tech-border rounded-2xl p-4">
+        <div class="text-xs text-slate-400">ระยะทางไกลสุด (สนาม A)</div>
+        <div class="text-xl sm:text-2xl font-extrabold font-mono text-cyan-300 mt-1 timer-digits" id="statBestA">-- m -- cm</div>
+        <div class="text-[11px] text-slate-500 mt-1 truncate" id="statBestATeam">ยังไม่มีผลระยะทาง</div>
+      </div>
+      <div class="bg-tech-panel border border-tech-border rounded-2xl p-4">
+        <div class="text-xs text-slate-400">ระยะทางไกลสุด (สนาม B)</div>
+        <div class="text-xl sm:text-2xl font-extrabold font-mono text-amber-300 mt-1 timer-digits" id="statBestB">-- m -- cm</div>
+        <div class="text-[11px] text-slate-500 mt-1 truncate" id="statBestBTeam">ยังไม่มีผลระยะทาง</div>
+      </div>
+    </section>
 
-    <!-- Main Workspace -->
-    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
-
-        <!-- KPI Summary Strip -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="tech-card rounded-2xl p-4 relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-1 h-full bg-cyanTech"></div>
-                <p class="text-[11px] font-display uppercase tracking-wider text-slate-400">ทีมทั้งหมด / แข่งแล้ว</p>
-                <p class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
-                    <span id="statCompleted" class="text-emerald-400">0</span>
-                    <span class="text-base text-slate-400">/ 80 ทีม</span>
-                </p>
-            </div>
-            <div class="tech-card rounded-2xl p-4 relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-1 h-full bg-sky-400"></div>
-                <p class="text-[11px] font-display uppercase tracking-wider text-slate-400">ความคืบหน้าสนาม A (T01–T40)</p>
-                <p class="font-display text-2xl sm:text-3xl font-bold text-cyanTech mt-1">
-                    <span id="statFieldA">0</span> <span class="text-sm text-slate-400">/ 40</span>
-                </p>
-            </div>
-            <div class="tech-card-orange rounded-2xl p-4 relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-1 h-full bg-orangeTech"></div>
-                <p class="text-[11px] font-display uppercase tracking-wider text-slate-400">ความคืบหน้าสนาม B (T41–T80)</p>
-                <p class="font-display text-2xl sm:text-3xl font-bold text-orangeTech mt-1">
-                    <span id="statFieldB">0</span> <span class="text-sm text-slate-400">/ 40</span>
-                </p>
-            </div>
-            <div class="tech-card rounded-2xl p-4 relative overflow-hidden border-amber-400/30">
-                <div class="absolute top-0 left-0 w-1 h-full bg-amber-400"></div>
-                <p class="text-[11px] font-display uppercase tracking-wider text-slate-400">ผู้นำปัจจุบัน (Rank #1)</p>
-                <p class="font-display text-base sm:text-lg font-bold text-amber-300 mt-1 truncate" id="statLeader">ยังไม่มีผลการแข่งขัน</p>
-                <p class="font-mono text-xs text-slate-400 mt-0.5" id="statLeaderScore">-</p>
-            </div>
-        </section>
-
-        <!-- Dual Field Control Panels -->
-        <section id="fieldsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-            <!-- FIELD A PANEL (T01 - T40) -->
-            <div id="panelFieldA" onclick="window.setFocusedField('A')" class="tech-card rounded-2xl p-5 transition-all cursor-pointer field-focused-a">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="px-2.5 py-1 rounded-lg bg-cyanTech/20 border border-cyanTech/60 text-cyanTech font-display font-bold text-sm">FIELD A</span>
-                        <div>
-                            <h2 class="font-display font-bold text-white text-base leading-tight">สนาม A (T01 – T40)</h2>
-                            <p class="text-[11px] text-slate-400">คลิกที่แผงนี้เพื่อโฟกัสคีย์ลัด Spacebar / R</p>
-                        </div>
-                    </div>
-                    <span id="badgeTimerA" class="text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-navy-950 border border-slate-600 text-slate-300">READY</span>
-                </div>
-
-                <!-- Timer A -->
-                <div class="bg-navy-950/90 border-2 border-cyanTech/45 rounded-2xl p-4 sm:p-5 text-center glow-cyan mb-4">
-                    <div class="font-mono timer-digits text-4xl sm:text-5xl xl:text-6xl font-extrabold text-cyanTech text-glow-cyan tracking-tight" id="displayTimerA">00:00.000</div>
-                    <div class="mt-2 pt-2 border-t border-slate-800 flex items-center justify-center gap-4 text-xs font-mono">
-                        <span class="text-slate-400">Penalty: <strong id="previewPenA" class="text-orangeTech">+0.000s</strong></span>
-                        <span class="text-slate-600">|</span>
-                        <span class="text-slate-200">Net Time: <strong id="previewNetA" class="text-white text-sm">0.000s</strong></span>
-                    </div>
-                </div>
-
-                <!-- Timer Buttons A -->
-                <div class="grid grid-cols-3 gap-2.5 mb-4">
-                    <button type="button" onclick="event.stopPropagation(); window.startTimer('A')" class="bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">▶ START</button>
-                    <button type="button" onclick="event.stopPropagation(); window.stopTimer('A')" class="bg-orangeTech hover:bg-orange-400 text-navy-950 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">⏸ STOP</button>
-                    <button type="button" onclick="event.stopPropagation(); window.resetTimer('A')" class="bg-navy-700 hover:bg-slate-600 text-white border border-slate-600 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">↺ RESET</button>
-                </div>
-
-                <!-- Team Select & Name Edit A -->
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-display text-cyanTech mb-1">เลือกทีมสนาม A (T01 – T40)</label>
-                        <select id="selectTeamA" onchange="window.onTeamSelectChange('A')" class="w-full bg-navy-950 border border-cyanTech/40 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:ring-2 focus:ring-cyanTech"></select>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <input id="editNameA" type="text" placeholder="แก้ไขชื่อทีม / สังกัด..." class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanTech">
-                        <button type="button" onclick="event.stopPropagation(); window.updateTeamName('A')" class="bg-navy-800 hover:bg-cyanTech hover:text-navy-950 border border-cyanTech/40 text-cyanTech font-display font-bold px-3 py-2 rounded-xl text-xs transition whitespace-nowrap">บันทึกชื่อ</button>
-                    </div>
-
-                    <!-- Run Selector A -->
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="btnRunA1" onclick="event.stopPropagation(); window.selectRun('A', 1)" class="py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-cyanTech/20 border-cyanTech text-cyanTech">RUN 1</button>
-                        <button type="button" id="btnRunA2" onclick="event.stopPropagation(); window.selectRun('A', 2)" class="py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-navy-950 border-slate-700 text-slate-400">RUN 2</button>
-                    </div>
-
-                    <!-- Distance & Penalty A -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-display text-cyanTech mb-1">ระยะทาง (เมตร)</label>
-                            <input id="distA" type="number" step="0.01" min="0" max="500" placeholder="เช่น 10.00" class="w-full bg-navy-950 border border-cyanTech/40 rounded-xl px-3 py-2 font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyanTech">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-display text-orangeTech mb-1">Penalty (ค่าปรับโทษ)</label>
-                            <div class="flex gap-1.5">
-                                <input id="penA" type="number" step="0.5" min="0" value="0" oninput="window.updateLiveNet('A')" class="w-full bg-navy-950 border border-orangeTech/50 rounded-xl px-3 py-2 font-mono font-bold text-orangeTech focus:outline-none focus:ring-2 focus:ring-orangeTech">
-                                <select id="penModeA" onchange="window.updateLiveNet('A')" class="bg-navy-950 border border-orangeTech/50 rounded-xl px-2 text-xs font-display font-bold text-orangeTech focus:outline-none">
-                                    <option value="sec">วิ.</option>
-                                    <option value="hit">ชน(+5)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Current Team Run Info A -->
-                    <div class="bg-navy-950/75 border border-slate-800 rounded-xl px-3 py-2 text-[11px] font-mono flex flex-wrap justify-between gap-2 text-slate-300">
-                        <span id="summaryTeamA" class="font-sans font-semibold text-white">T01</span>
-                        <div class="flex gap-3">
-                            <span id="summaryR1A">R1: -</span>
-                            <span id="summaryR2A">R2: -</span>
-                        </div>
-                    </div>
-
-                    <button type="button" onclick="event.stopPropagation(); window.saveResult('A')" class="w-full bg-gradient-to-r from-cyanTech to-sky-400 hover:from-white hover:to-cyanTech text-navy-950 font-display font-extrabold py-3 rounded-xl transition active:scale-[0.99] text-sm glow-cyan">
-                        💾 บันทึกผลสนาม A (<span id="saveRunLabelA">RUN 1</span>) • ซิงค์ทันที
-                    </button>
-                </div>
-            </div>
-
-            <!-- FIELD B PANEL (T41 - T80) -->
-            <div id="panelFieldB" onclick="window.setFocusedField('B')" class="tech-card-orange rounded-2xl p-5 transition-all cursor-pointer">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="px-2.5 py-1 rounded-lg bg-orangeTech/20 border border-orangeTech/60 text-orangeTech font-display font-bold text-sm">FIELD B</span>
-                        <div>
-                            <h2 class="font-display font-bold text-white text-base leading-tight">สนาม B (T41 – T80)</h2>
-                            <p class="text-[11px] text-slate-400">คลิกที่แผงนี้เพื่อโฟกัสคีย์ลัด Spacebar / R</p>
-                        </div>
-                    </div>
-                    <span id="badgeTimerB" class="text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-navy-950 border border-slate-600 text-slate-300">READY</span>
-                </div>
-
-                <!-- Timer B -->
-                <div class="bg-navy-950/90 border-2 border-orangeTech/45 rounded-2xl p-4 sm:p-5 text-center glow-orange mb-4">
-                    <div class="font-mono timer-digits text-4xl sm:text-5xl xl:text-6xl font-extrabold text-orangeTech text-glow-orange tracking-tight" id="displayTimerB">00:00.000</div>
-                    <div class="mt-2 pt-2 border-t border-slate-800 flex items-center justify-center gap-4 text-xs font-mono">
-                        <span class="text-slate-400">Penalty: <strong id="previewPenB" class="text-cyanTech">+0.000s</strong></span>
-                        <span class="text-slate-600">|</span>
-                        <span class="text-slate-200">Net Time: <strong id="previewNetB" class="text-white text-sm">0.000s</strong></span>
-                    </div>
-                </div>
-
-                <!-- Timer Buttons B -->
-                <div class="grid grid-cols-3 gap-2.5 mb-4">
-                    <button type="button" onclick="event.stopPropagation(); window.startTimer('B')" class="bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">▶ START</button>
-                    <button type="button" onclick="event.stopPropagation(); window.stopTimer('B')" class="bg-orangeTech hover:bg-orange-400 text-navy-950 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">⏸ STOP</button>
-                    <button type="button" onclick="event.stopPropagation(); window.resetTimer('B')" class="bg-navy-700 hover:bg-slate-600 text-white border border-slate-600 font-display font-bold py-2.5 rounded-xl transition active:scale-95 text-sm">↺ RESET</button>
-                </div>
-
-                <!-- Team Select & Name Edit B -->
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-display text-orangeTech mb-1">เลือกทีมสนาม B (T41 – T80)</label>
-                        <select id="selectTeamB" onchange="window.onTeamSelectChange('B')" class="w-full bg-navy-950 border border-orangeTech/40 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:ring-2 focus:ring-orangeTech"></select>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <input id="editNameB" type="text" placeholder="แก้ไขชื่อทีม / สังกัด..." class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orangeTech">
-                        <button type="button" onclick="event.stopPropagation(); window.updateTeamName('B')" class="bg-navy-800 hover:bg-orangeTech hover:text-navy-950 border border-orangeTech/40 text-orangeTech font-display font-bold px-3 py-2 rounded-xl text-xs transition whitespace-nowrap">บันทึกชื่อ</button>
-                    </div>
-
-                    <!-- Run Selector B -->
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="btnRunB1" onclick="event.stopPropagation(); window.selectRun('B', 1)" class="py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-orangeTech/20 border-orangeTech text-orangeTech">RUN 1</button>
-                        <button type="button" id="btnRunB2" onclick="event.stopPropagation(); window.selectRun('B', 2)" class="py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-navy-950 border-slate-700 text-slate-400">RUN 2</button>
-                    </div>
-
-                    <!-- Distance & Penalty B -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-display text-orangeTech mb-1">ระยะทาง (เมตร)</label>
-                            <input id="distB" type="number" step="0.01" min="0" max="500" placeholder="เช่น 10.00" class="w-full bg-navy-950 border border-orangeTech/40 rounded-xl px-3 py-2 font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-orangeTech">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-display text-cyanTech mb-1">Penalty (ค่าปรับโทษ)</label>
-                            <div class="flex gap-1.5">
-                                <input id="penB" type="number" step="0.5" min="0" value="0" oninput="window.updateLiveNet('B')" class="w-full bg-navy-950 border border-cyanTech/50 rounded-xl px-3 py-2 font-mono font-bold text-cyanTech focus:outline-none focus:ring-2 focus:ring-cyanTech">
-                                <select id="penModeB" onchange="window.updateLiveNet('B')" class="bg-navy-950 border border-cyanTech/50 rounded-xl px-2 text-xs font-display font-bold text-cyanTech focus:outline-none">
-                                    <option value="sec">วิ.</option>
-                                    <option value="hit">ชน(+5)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Current Team Run Info B -->
-                    <div class="bg-navy-950/75 border border-slate-800 rounded-xl px-3 py-2 text-[11px] font-mono flex flex-wrap justify-between gap-2 text-slate-300">
-                        <span id="summaryTeamB" class="font-sans font-semibold text-white">T41</span>
-                        <div class="flex gap-3">
-                            <span id="summaryR1B">R1: -</span>
-                            <span id="summaryR2B">R2: -</span>
-                        </div>
-                    </div>
-
-                    <button type="button" onclick="event.stopPropagation(); window.saveResult('B')" class="w-full bg-gradient-to-r from-orangeTech to-amber-500 hover:from-white hover:to-orangeTech text-navy-950 font-display font-extrabold py-3 rounded-xl transition active:scale-[0.99] text-sm glow-orange">
-                        💾 บันทึกผลสนาม B (<span id="saveRunLabelB">RUN 1</span>) • ซิงค์ทันที
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Real-Time Leaderboard Section -->
-        <section id="leaderboardSection" class="tech-card rounded-2xl overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-cyanTech/20 bg-navy-900/75 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-                <div>
-                    <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
-                        <span class="text-amber-400">🏆</span> REAL-TIME LEADERBOARD
-                        <span class="text-xs font-mono font-normal px-2 py-0.5 rounded bg-navy-950 border border-slate-700 text-cyanTech">Best Run Auto</span>
-                    </h2>
-                    <p class="text-xs text-slate-400 mt-0.5">
-                        เกณฑ์ตัดสิน: <span class="text-cyanTech font-semibold">1. ระยะทางมากสุด</span> → <span class="text-orangeTech font-semibold">2. Net Time (Time + Penalty) น้อยสุด</span>
-                    </p>
-                </div>
-
-                <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
-                    <!-- Field Filter -->
-                    <div class="inline-flex bg-navy-950 p-1 rounded-xl border border-slate-700">
-                        <button onclick="window.setFieldFilter('ALL')" id="filterFieldALL" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition bg-cyanTech text-navy-950">รวม 2 สนาม</button>
-                        <button onclick="window.setFieldFilter('A')" id="filterFieldA" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition text-slate-400 hover:text-cyanTech">สนาม A</button>
-                        <button onclick="window.setFieldFilter('B')" id="filterFieldB" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition text-slate-400 hover:text-orangeTech">สนาม B</button>
-                    </div>
-
-                    <!-- Search -->
-                    <div class="relative">
-                        <input type="text" id="searchInput" oninput="window.renderTable()" placeholder="ค้นหา T01 หรือชื่อทีม..." class="w-full sm:w-56 bg-navy-950 border border-slate-700 focus:border-cyanTech rounded-xl pl-9 pr-3 py-2 text-sm text-white focus:outline-none">
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead class="bg-navy-950 text-cyanTech font-display text-xs uppercase tracking-wider sticky top-0 z-10 border-b border-cyanTech/30">
-                        <tr>
-                            <th class="py-3.5 px-3 text-center w-20">อันดับ</th>
-                            <th class="py-3.5 px-3 text-center w-20">สนาม</th>
-                            <th class="py-3.5 px-3 text-center w-20">รหัส</th>
-                            <th class="py-3.5 px-3 min-w-[170px]">ชื่อทีม / สังกัด</th>
-                            <th class="py-3.5 px-3 text-right w-32">ระยะทางดีสุด</th>
-                            <th class="py-3.5 px-3 text-right w-36">Net Time ดีสุด</th>
-                            <th class="py-3.5 px-3 text-center min-w-[155px]">Run 1 (Dist / Net)</th>
-                            <th class="py-3.5 px-3 text-center min-w-[155px]">Run 2 (Dist / Net)</th>
-                            <th class="py-3.5 px-3 text-center w-28">สถานะ</th>
-                        </tr>
-                    </thead>
-                    <tbody id="leaderboardBody" class="divide-y divide-slate-800/80 text-sm"></tbody>
-                </table>
-            </div>
-        </section>
-    </main>
-
-    <!-- Custom Clear / Reset Modal -->
-    <div id="clearModal" class="fixed inset-0 bg-navy-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-navy-900 border border-orangeTech/60 rounded-2xl max-w-md w-full p-6 shadow-2xl glow-orange">
-            <h3 class="font-display text-xl font-bold text-white mb-2">ยืนยันการรีเซ็ตข้อมูลห้องแข่งขัน?</h3>
-            <p class="text-slate-300 text-sm mb-6 leading-relaxed">
-                ข้อมูลคะแนน Run 1, Run 2 และชื่อทีมทั้งหมด <strong>80 ทีม</strong> ในห้อง <strong id="modalRoomCode" class="text-cyanTech font-mono">ROBOT80</strong> จะถูกรีเซ็ตกลับเป็นค่าเริ่มต้นและซิงค์ไปยังทุกเครื่องที่เชื่อมต่ออยู่
-            </p>
-            <div class="flex justify-end gap-3">
-                <button onclick="window.closeClearModal()" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-white font-display font-bold text-sm transition">ยกเลิก</button>
-                <button onclick="window.confirmClearAll()" class="px-4 py-2 rounded-xl bg-orangeTech hover:bg-orange-400 text-navy-950 font-display font-bold text-sm transition">ยืนยันรีเซ็ตทั้งหมด</button>
-            </div>
+    <!-- Main Workspace: Timer + Distance Panel -->
+    <section id="timerSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Run 1 Stopwatch -->
+      <div class="lg:col-span-7 bg-tech-panel border border-tech-border rounded-2xl p-4 sm:p-6 flex flex-col justify-between gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-widest text-cyan-400">RUN 1 CHRONOMETER</div>
+            <h2 class="text-base sm:text-lg font-bold text-white mt-0.5">นาฬิกาจับเวลา Run 1</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="activeTeamSelect" class="text-xs text-slate-400">เลือกทีม:</label>
+            <select id="activeTeamSelect" class="bg-tech-bg border border-tech-border rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-white focus:border-cyan-400 focus:outline-none max-w-[220px] sm:max-w-xs">
+            </select>
+          </div>
         </div>
+
+        <!-- Timer Display -->
+        <div class="bg-tech-bg border border-tech-border/90 rounded-2xl py-6 px-4 text-center relative overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-b from-cyan-500/5 to-transparent pointer-events-none"></div>
+          <div class="text-xs font-mono text-slate-400 mb-1" id="timerTeamBadge">พร้อมจับเวลา</div>
+          <div id="timerDisplay" class="font-mono font-bold text-4xl sm:text-6xl md:text-7xl text-cyan-300 timer-digits tracking-wider">
+            00:00.000
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs sm:text-sm font-mono">
+            <span class="text-slate-400">เวลา Run 1: <strong id="previewRaw" class="text-white">0.000</strong> s</span>
+            <span class="text-emerald-400">ระยะทางที่ทำได้: <strong id="previewDist">0 m 0 cm (0.00 m)</strong></span>
+          </div>
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button id="btnStartPause" class="py-3 px-4 rounded-xl font-bold text-sm sm:text-base bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition shadow-lg shadow-cyan-500/20">
+            ▶ เริ่ม (Space)
+          </button>
+          <button id="btnResetTimer" class="py-3 px-4 rounded-xl font-bold text-sm sm:text-base bg-tech-card hover:bg-slate-800 text-slate-200 border border-tech-border transition">
+            ↺ รีเซ็ต
+          </button>
+          <button id="btnSaveResult" class="py-3 px-4 rounded-xl font-bold text-sm sm:text-base bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
+            ✓ บันทึกผล
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span>คีย์ลัด: กด <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Space</kbd> เริ่ม/หยุด • หรือกรอกเวลาเองได้</span>
+          <div class="flex items-center gap-1.5">
+            <label for="manualTimeInput" class="text-slate-400">กรอกเวลา (วินาที):</label>
+            <input id="manualTimeInput" type="number" step="0.001" min="0" placeholder="เช่น 24.530" class="w-24 bg-tech-bg border border-tech-border rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-cyan-400 focus:outline-none" />
+            <button id="btnApplyManual" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold">ใช้</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Distance Input Panel (Meters & Centimeters) -->
+      <div class="lg:col-span-5 bg-tech-panel border border-tech-border rounded-2xl p-4 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-widest text-emerald-400">DISTANCE MEASUREMENT</div>
+            <h2 class="text-base sm:text-lg font-bold text-white mt-0.5">บันทึกระยะทาง (เมตร & cm)</h2>
+          </div>
+          <button id="btnClearDistance" class="text-xs px-2.5 py-1 rounded-lg bg-tech-card hover:bg-slate-800 text-slate-400 hover:text-white border border-tech-border transition">
+            ล้างระยะทาง
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Meters Input -->
+          <div class="bg-tech-card border border-tech-border rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputMeters" class="text-sm font-semibold text-white">ระยะทาง — เมตร (m)</label>
+              <span class="text-xs font-mono text-cyan-400">1 m = 100 cm</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button data-dist="m" data-delta="-1" class="dist-btn w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-lg shrink-0">−</button>
+              <input id="inputMeters" type="number" min="0" step="1" value="0" class="w-full bg-tech-bg border border-tech-border rounded-lg px-3 py-2 text-center font-mono font-bold text-xl text-cyan-300 focus:border-cyan-400 focus:outline-none" />
+              <button data-dist="m" data-delta="1" class="dist-btn w-10 h-10 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 font-bold text-lg shrink-0">+</button>
+            </div>
+          </div>
+
+          <!-- Centimeters Input -->
+          <div class="bg-tech-card border border-tech-border rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputCm" class="text-sm font-semibold text-white">ระยะทาง — เซนติเมตร (cm)</label>
+              <span class="text-xs font-mono text-emerald-400">0 – 99 cm (ปัดทศนิยมอัตโนมัติ)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button data-dist="cm" data-delta="-5" class="dist-btn w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs shrink-0">-5</button>
+              <input id="inputCm" type="number" min="0" step="0.1" value="0" class="w-full bg-tech-bg border border-tech-border rounded-lg px-3 py-2 text-center font-mono font-bold text-xl text-emerald-300 focus:border-emerald-400 focus:outline-none" />
+              <button data-dist="cm" data-delta="5" class="dist-btn w-10 h-10 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs shrink-0">+5</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button data-quick-cm="10" class="quick-cm-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">+10 cm</button>
+              <button data-quick-cm="25" class="quick-cm-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">+25 cm</button>
+              <button data-quick-cm="50" class="quick-cm-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">+50 cm</button>
+              <button data-quick-cm="100" class="quick-cm-btn px-2 py-1 rounded-md bg-cyan-500/15 hover:bg-cyan-500/25 text-[11px] font-mono text-cyan-300">+1 m</button>
+            </div>
+          </div>
+
+          <!-- DNF Toggle -->
+          <label class="bg-tech-card border border-tech-border rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-rose-500/40 transition">
+            <div>
+              <div class="text-sm font-semibold text-rose-300">ไม่จบการแข่งขัน (DNF)</div>
+              <div class="text-xs text-slate-400">บันทึกสถานะเป็น DNF (จัดอยู่อันดับท้าย)</div>
+            </div>
+            <input id="chkDNF" type="checkbox" class="w-5 h-5 accent-rose-500 rounded cursor-pointer" />
+          </label>
+        </div>
+
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-2.5 flex items-center justify-between">
+          <div>
+            <div class="text-xs sm:text-sm font-semibold text-emerald-200">ระยะทางรวมสุทธิ</div>
+            <div class="text-[11px] font-mono text-emerald-300/80"><span id="totalCmDisplay">0</span> cm</div>
+          </div>
+          <span class="font-mono font-extrabold text-xl text-emerald-400"><span id="totalMeterDecimalDisplay">0.00</span> m</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teams Table & Management -->
+    <section class="bg-tech-panel border border-tech-border rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Tabs -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-tech-bg p-1 rounded-xl border border-tech-border w-fit">
+          <button data-tab="ALL" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 text-slate-950 transition">ทั้งหมด</button>
+          <button data-tab="A" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">สนาม A</button>
+          <button data-tab="B" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">สนาม B</button>
+          <button data-tab="RANK" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">🏆 อันดับรวม</button>
+        </div>
+
+        <!-- Search & Add Team -->
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchInput" type="text" placeholder="ค้นหาทีม / โรงเรียน / รหัส..." class="bg-tech-bg border border-tech-border rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none w-full sm:w-56" />
+          <button id="btnOpenAddTeam" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 transition whitespace-nowrap">
+            + เพิ่มทีม
+          </button>
+          <button id="btnResetDemoData" class="px-3 py-2 rounded-xl text-xs font-semibold bg-tech-card hover:bg-slate-800 text-slate-400 hover:text-rose-300 border border-tech-border transition whitespace-nowrap">
+            รีเซ็ต 50 ทีมเริ่มต้น
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto rounded-xl border border-tech-border">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-tech-bg text-slate-400 font-mono text-[11px] uppercase tracking-wider border-b border-tech-border">
+            <tr>
+              <th class="py-3 px-3">อันดับ</th>
+              <th class="py-3 px-3">รหัส</th>
+              <th class="py-3 px-3">สนาม</th>
+              <th class="py-3 px-3">ชื่อทีม</th>
+              <th class="py-3 px-3 hidden md:table-cell">หน่วยงาน/โรงเรียน</th>
+              <th class="py-3 px-3 text-right">Run 1 (s)</th>
+              <th class="py-3 px-3 text-right">ระยะทาง (m / cm)</th>
+              <th class="py-3 px-3 text-right">รวม (cm)</th>
+              <th class="py-3 px-3 text-center">สถานะ</th>
+              <th class="py-3 px-3 text-right manage-col">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="teamsTableBody" class="divide-y divide-tech-border/60">
+          </tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-slate-500">เกณฑ์จัดอันดับ: เรียงจาก <strong>ระยะทางไกลที่สุด</strong> ก่อน หากระยะทางเท่ากันจะเรียงจาก <strong>เวลา Run 1 น้อยที่สุด</strong></p>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-500 py-2">
+      บันทึกข้อมูลอัตโนมัติในเบราว์เซอร์ (LocalStorage) • ซิงค์ข้ามแท็บเรียลไทม์ • ใช้ปุ่ม "ซิงค์หลายเครื่อง" เพื่อรวมคะแนนจากแท็บเล็ต/มือถือหลายเครื่อง
+    </footer>
+  </div>
+
+  <!-- Add Team Modal -->
+  <div id="addTeamModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-tech-panel border border-tech-border rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">เพิ่มทีมแข่งขันใหม่</h3>
+        <button id="closeAddModal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">สนาม</label>
+          <select id="newTeamField" class="w-full bg-tech-bg border border-tech-border rounded-xl px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none">
+            <option value="A">สนาม A</option>
+            <option value="B">สนาม B</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">ชื่อทีม</label>
+          <input id="newTeamName" type="text" placeholder="เช่น CyberBot Junior" class="w-full bg-tech-bg border border-tech-border rounded-xl px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">โรงเรียน / หน่วยงาน</label>
+          <input id="newTeamOrg" type="text" placeholder="เช่น โรงเรียนสาธิตฯ" class="w-full bg-tech-bg border border-tech-border rounded-xl px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelAddTeam" class="px-4 py-2 rounded-xl text-xs font-semibold bg-tech-card text-slate-300 hover:bg-slate-800">ยกเลิก</button>
+        <button id="confirmAddTeam" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950">เพิ่มทีม</button>
+      </div>
     </div>
+  </div>
 
-    <!-- Firebase Modular SDK + Application Logic -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- Multi-Device Sync Modal -->
+  <div id="syncModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-tech-panel border border-cyan-500/40 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">ซิงค์ข้อมูลหลายเครื่อง (> 2 อุปกรณ์)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">รวมผลคะแนนจากเครื่องสนาม A, สนาม B และจอ Master ด้วย Timestamp อัจฉริยะ</p>
+        </div>
+        <button id="closeSyncModal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
 
-        // --- App State ---
-        const TOTAL_TEAMS = 80;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'obstacle-robot-80';
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let unsubscribeRoom = null;
+      <div class="bg-tech-card border border-tech-border rounded-xl p-3 text-xs text-slate-300 space-y-1">
+        <div><strong class="text-cyan-300">วิธีใช้ข้ามอุปกรณ์ (มือถือ/แท็บเล็ต/คอม):</strong></div>
+        <div>1. เครื่องกรรมการกด <strong>"คัดลอกโค้ดซิงค์"</strong> หรือ <strong>"ดาวน์โหลด JSON"</strong></div>
+        <div>2. ส่งเข้าแชททีมงาน แล้ววางที่เครื่อง Master กด <strong>"รวมข้อมูล (Merge)"</strong></div>
+        <div class="text-emerald-400">* หากเปิดหลายแท็บในเบราว์เซอร์เดียวกัน ระบบซิงค์อัตโนมัติทันที</div>
+      </div>
 
-        // Read initial room code from URL (?room=XXX) if present
-        const urlParams = new URLSearchParams(window.location.search);
-        let roomCode = (urlParams.get('room') || 'ROBOT80').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-        if (!roomCode) roomCode = 'ROBOT80';
-        document.getElementById('roomCodeInput').value = roomCode;
+      <div class="flex flex-wrap gap-2">
+        <button id="btnCopySyncCode" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950">คัดลอกโค้ดซิงค์</button>
+        <button id="btnDownloadJSON" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-tech-card hover:bg-slate-800 text-cyan-300 border border-cyan-500/30">ดาวน์โหลด JSON</button>
+        <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-tech-card hover:bg-slate-800 text-emerald-300 border border-emerald-500/30 cursor-pointer">
+          นำเข้า JSON
+          <input id="inputImportJSON" type="file" accept=".json" class="hidden" />
+        </label>
+      </div>
 
-        let teams = createDefaultTeamsArray();
-        let viewMode = 'SPLIT'; // SPLIT | A | B | LEADERBOARD
-        let focusedField = 'A';
-        let leaderboardFieldFilter = 'ALL'; // ALL | A | B
-        const selectedRun = { A: 1, B: 1 };
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">วางโค้ดซิงค์จากเครื่องอื่นที่นี่:</label>
+        <textarea id="syncTextArea" rows="4" placeholder='{"teams":[...]}' class="w-full bg-tech-bg border border-tech-border rounded-xl p-2.5 text-xs font-mono text-slate-200 focus:border-cyan-400 focus:outline-none"></textarea>
+      </div>
 
-        // Independent High-Precision Timers (ms)
-        const timers = {
-            A: { running: false, startPerf: 0, elapsedMs: 0, rafId: null },
-            B: { running: false, startPerf: 0, elapsedMs: 0, rafId: null }
-        };
+      <div class="flex justify-end gap-2">
+        <button id="btnMergeSync" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">⇄ รวมข้อมูล (Merge)</button>
+      </div>
+    </div>
+  </div>
 
-        function createDefaultTeamsArray() {
-            const arr = [];
-            for (let i = 1; i <= TOTAL_TEAMS; i++) {
-                const field = i <= 40 ? 'A' : 'B';
-                arr.push({
-                    id: i,
-                    code: `T${String(i).padStart(2, '0')}`,
-                    field,
-                    name: `Robot Team ${String(i).padStart(2, '0')}`,
-                    run1: null,
-                    run2: null,
-                    best: null,
-                    updatedAt: 0
-                });
-            }
-            return arr;
-        }
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 border border-cyan-500/40 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-2xl opacity-0 pointer-events-none transition-all duration-300 z-50"></div>
 
-        function computeBestRun(team) {
-            const r1 = team.run1;
-            const r2 = team.run2;
-            if (!r1 && !r2) return null;
-            if (r1 && !r2) return { ...r1, runNum: 1 };
-            if (!r1 && r2) return { ...r2, runNum: 2 };
-            if (r1.distance > r2.distance) return { ...r1, runNum: 1 };
-            if (r2.distance > r1.distance) return { ...r2, runNum: 2 };
-            return r1.netTime <= r2.netTime ? { ...r1, runNum: 1 } : { ...r2, runNum: 2 };
-        }
+  <script>
+    const STORAGE_KEY = 'robotrack_pro_v2_distance_state';
+    const CHANNEL_NAME = 'robotrack_pro_v2_sync_channel';
 
-        // --- Sync Status UI ---
-        function setSyncBadge(state, text) {
-            const badge = document.getElementById('syncStatusBadge');
-            const dot = document.getElementById('syncDot');
-            const label = document.getElementById('syncStatusText');
-            label.textContent = text;
-            if (state === 'live') {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-            } else if (state === 'syncing') {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider rounded-full bg-cyanTech/20 text-cyanTech border border-cyanTech/50';
-                dot.className = 'w-2 h-2 rounded-full bg-cyanTech animate-ping';
-            } else {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider rounded-full bg-orangeTech/20 text-orangeTech border border-orangeTech/50';
-                dot.className = 'w-2 h-2 rounded-full bg-orangeTech';
-            }
-        }
+    let bc = null;
+    try { bc = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
 
-        function touchLastUpdated() {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            const ss = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('lastUpdatedBadge').textContent = `อัปเดตล่าสุด: ${hh}:${mm}:${ss}`;
-        }
-
-        // --- Firebase Initialization & Real-time Listener ---
-        async function initFirebase() {
-            try {
-                if (typeof __firebase_config === 'undefined') {
-                    setSyncBadge('offline', 'LOCAL MODE');
-                    showToast('ไม่พบการตั้งค่า Firebase ระบบจะทำงานในโหมดเครื่องเดียวชั่วคราว', 'info');
-                    return;
-                }
-                const firebaseConfig = {
-  apiKey: "AIzaSyB3x7FXOhsQQrWx7pR2yuB-uXULw6mCw8A",
-  authDomain: "obstacle-avoiding-robot-c6e16.firebaseapp.com",
-  projectId: "obstacle-avoiding-robot-c6e16",
-  storageBucket: "obstacle-avoiding-robot-c6e16.firebasestorage.app",
-  messagingSenderId: "235137885165",
-  appId: "1:235137885165:web:decd574eb72035f25e7de4"
-};
-                subscribeToRoom(roomCode);
-            } catch (err) {
-                console.error('Firebase init error:', err);
-                setSyncBadge('offline', 'OFFLINE / ERROR');
-                showToast('เชื่อมต่อ Real-time ไม่สำเร็จ กรุณาลองรีเฟรชหน้า', 'error');
-            }
-        }
-
-        function getTeamsCollectionRef(room) {
-            // Strict RULE 1 public path
-            return collection(db, 'artifacts', appId, 'public', 'data', `robot80_${room}`);
-        }
-
-        function subscribeToRoom(room) {
-            if (!db || !currentUser) return;
-            if (unsubscribeRoom) unsubscribeRoom();
-
-            setSyncBadge('syncing', `SYNCING: ${room}`);
-            const colRef = getTeamsCollectionRef(room);
-
-            // Simple collection query (RULE 2) with error callback
-            unsubscribeRoom = onSnapshot(colRef, (snapshot) => {
-                const freshTeams = createDefaultTeamsArray();
-                snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    const idx = freshTeams.findIndex(t => t.id === Number(data.id));
-                    if (idx !== -1) {
-                        freshTeams[idx] = {
-                            ...freshTeams[idx],
-                            name: data.name ?? freshTeams[idx].name,
-                            run1: data.run1 ?? null,
-                            run2: data.run2 ?? null,
-                            best: computeBestRun({ run1: data.run1 ?? null, run2: data.run2 ?? null }),
-                            updatedAt: data.updatedAt ?? 0
-                        };
-                    }
-                });
-                teams = freshTeams;
-                populateSelects();
-                onTeamSelectChange('A');
-                onTeamSelectChange('B');
-                updateStats();
-                renderTable();
-                touchLastUpdated();
-                setSyncBadge('live', `LIVE CONNECTED • ${room}`);
-            }, (error) => {
-                console.error('Snapshot error:', error);
-                setSyncBadge('offline', 'SYNC ERROR');
-                showToast('เกิดข้อผิดพลาดในการซิงค์ข้อมูลแบบ Real-time', 'error');
-            });
-        }
-
-        async function saveTeamToCloud(team) {
-            if (!db || !currentUser) {
-                // Local fallback update
-                populateSelects();
-                onTeamSelectChange('A');
-                onTeamSelectChange('B');
-                updateStats();
-                renderTable();
-                touchLastUpdated();
-                return;
-            }
-            setSyncBadge('syncing', 'SAVING...');
-            const docRef = doc(getTeamsCollectionRef(roomCode), team.code);
-            await setDoc(docRef, {
-                id: team.id,
-                code: team.code,
-                field: team.field,
-                name: team.name,
-                run1: team.run1,
-                run2: team.run2,
-                best: team.best,
-                updatedAt: Date.now()
-            });
-        }
-
-        window.joinRoom = function () {
-            const raw = document.getElementById('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-            if (!raw) {
-                showToast('กรุณาระบุรหัสห้องแข่งขัน (เช่น ROBOT80)', 'error');
-                return;
-            }
-            roomCode = raw;
-            document.getElementById('roomCodeInput').value = roomCode;
-            subscribeToRoom(roomCode);
-            showToast(`เข้าสู่ห้องแข่งขัน "${roomCode}" แล้ว`, 'info');
-        };
-
-        window.copyRoomLink = function () {
-            const url = new URL(window.location.href);
-            url.searchParams.set('room', roomCode);
-            const textToCopy = `${url.toString()} (Room: ${roomCode})`;
-            const temp = document.createElement('textarea');
-            temp.value = textToCopy;
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast(`คัดลอกลิงก์ห้อง ${roomCode} แล้ว!\nนำไปเปิดบนเครื่องอื่นเพื่อซิงค์ข้อมูลตรงกันได้ทันที`, 'success');
-            } catch (e) {
-                showToast(`รหัสห้องแข่งขัน: ${roomCode}`, 'info');
-            }
-            document.body.removeChild(temp);
-        };
-
-        // --- View Mode & Focus ---
-        window.setViewMode = function (mode) {
-            viewMode = mode;
-            const modes = ['SPLIT', 'A', 'B', 'LEADERBOARD'];
-            modes.forEach(m => {
-                const btn = document.getElementById(`mode${m}`);
-                if (!btn) return;
-                if (m === mode) {
-                    btn.className = m === 'B'
-                        ? 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-orangeTech text-navy-950'
-                        : m === 'LEADERBOARD'
-                            ? 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-amber-400 text-navy-950'
-                            : 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-cyanTech text-navy-950';
-                } else {
-                    btn.className = m === 'B'
-                        ? 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-orangeTech/30 text-orangeTech hover:bg-orangeTech/15'
-                        : m === 'LEADERBOARD'
-                            ? 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-amber-400/30 text-amber-300 hover:bg-amber-400/15'
-                            : 'px-3 py-1 rounded-lg text-xs font-display font-bold transition bg-navy-900 border border-cyanTech/30 text-cyanTech hover:bg-cyanTech/15';
-                }
-            });
-
-            const container = document.getElementById('fieldsContainer');
-            const pA = document.getElementById('panelFieldA');
-            const pB = document.getElementById('panelFieldB');
-
-            if (mode === 'SPLIT') {
-                container.className = 'grid grid-cols-1 lg:grid-cols-2 gap-5';
-                pA.classList.remove('hidden');
-                pB.classList.remove('hidden');
-            } else if (mode === 'A') {
-                container.className = 'grid grid-cols-1 max-w-2xl mx-auto gap-5';
-                pA.classList.remove('hidden');
-                pB.classList.add('hidden');
-                window.setFocusedField('A');
-            } else if (mode === 'B') {
-                container.className = 'grid grid-cols-1 max-w-2xl mx-auto gap-5';
-                pA.classList.add('hidden');
-                pB.classList.remove('hidden');
-                window.setFocusedField('B');
-            } else {
-                container.className = 'hidden';
-            }
-        };
-
-        window.setFocusedField = function (field) {
-            focusedField = field;
-            const pA = document.getElementById('panelFieldA');
-            const pB = document.getElementById('panelFieldB');
-            const label = document.getElementById('focusedFieldLabel');
-            if (field === 'A') {
-                pA.classList.add('field-focused-a');
-                pB.classList.remove('field-focused-b');
-                label.textContent = 'สนาม A';
-                label.className = 'text-cyanTech font-display';
-            } else {
-                pB.classList.add('field-focused-b');
-                pA.classList.remove('field-focused-a');
-                label.textContent = 'สนาม B';
-                label.className = 'text-orangeTech font-display';
-            }
-        };
-
-        // --- High Precision Stopwatches ---
-        function formatMs(ms) {
-            const total = Math.max(0, Math.floor(ms));
-            const m = Math.floor(total / 60000);
-            const s = Math.floor((total % 60000) / 1000);
-            const msPart = total % 1000;
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(msPart).padStart(3, '0')}`;
-        }
-
-        function getPenaltySeconds(field) {
-            const val = parseFloat(document.getElementById(`pen${field}`).value);
-            if (isNaN(val) || val < 0) return 0;
-            const mode = document.getElementById(`penMode${field}`).value;
-            return mode === 'hit' ? val * 5 : val;
-        }
-
-        window.updateLiveNet = function (field) {
-            const rawSec = timers[field].elapsedMs / 1000;
-            const penSec = getPenaltySeconds(field);
-            document.getElementById(`previewPen${field}`).textContent = `+${penSec.toFixed(3)}s`;
-            document.getElementById(`previewNet${field}`).textContent = `${(rawSec + penSec).toFixed(3)}s`;
-        };
-
-        function tickField(field) {
-            const t = timers[field];
-            if (!t.running) return;
-            t.elapsedMs = performance.now() - t.startPerf;
-            document.getElementById(`displayTimer${field}`).textContent = formatMs(t.elapsedMs);
-            window.updateLiveNet(field);
-            t.rafId = requestAnimationFrame(() => tickField(field));
-        }
-
-        window.startTimer = function (field) {
-            const t = timers[field];
-            if (t.running) return;
-            t.running = true;
-            t.startPerf = performance.now() - t.elapsedMs;
-            const badge = document.getElementById(`badgeTimer${field}`);
-            badge.textContent = 'RUNNING';
-            badge.className = 'text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 animate-pulse';
-            t.rafId = requestAnimationFrame(() => tickField(field));
-        };
-
-        window.stopTimer = function (field) {
-            const t = timers[field];
-            if (!t.running) return;
-            t.running = false;
-            cancelAnimationFrame(t.rafId);
-            t.elapsedMs = performance.now() - t.startPerf;
-            document.getElementById(`displayTimer${field}`).textContent = formatMs(t.elapsedMs);
-            window.updateLiveNet(field);
-            const badge = document.getElementById(`badgeTimer${field}`);
-            badge.textContent = 'STOPPED';
-            badge.className = 'text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orangeTech/20 border border-orangeTech text-orangeTech';
-        };
-
-        window.resetTimer = function (field) {
-            const t = timers[field];
-            t.running = false;
-            cancelAnimationFrame(t.rafId);
-            t.elapsedMs = 0;
-            document.getElementById(`displayTimer${field}`).textContent = '00:00.000';
-            window.updateLiveNet(field);
-            const badge = document.getElementById(`badgeTimer${field}`);
-            badge.textContent = 'READY';
-            badge.className = 'text-[11px] font-display font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-navy-950 border border-slate-600 text-slate-300';
-        };
-
-        // Keyboard Shortcuts: Spacebar = Start/Stop, R = Reset
-        window.addEventListener('keydown', (e) => {
-            const tag = document.activeElement.tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-            if (viewMode === 'LEADERBOARD') return;
-
-            if (e.code === 'Space') {
-                e.preventDefault();
-                if (timers[focusedField].running) window.stopTimer(focusedField);
-                else window.startTimer(focusedField);
-            } else if (e.key === 'r' || e.key === 'R') {
-                e.preventDefault();
-                window.resetTimer(focusedField);
-            }
+    function createInitialTeams() {
+      const list = [];
+      const now = Date.now();
+      for (let i = 1; i <= 25; i++) {
+        const num = String(i).padStart(2, '0');
+        list.push({
+          id: `A${num}`,
+          field: 'A',
+          name: `ทีมหุ่นยนต์ A${num}`,
+          org: `โรงเรียน/สังกัด ${num}`,
+          rawTime: null,
+          distM: null,
+          distCm: null,
+          totalCm: null,
+          status: 'PENDING',
+          updatedAt: now
         });
+      }
+      for (let i = 1; i <= 25; i++) {
+        const num = String(i).padStart(2, '0');
+        list.push({
+          id: `B${num}`,
+          field: 'B',
+          name: `ทีมหุ่นยนต์ B${num}`,
+          org: `โรงเรียน/สังกัด ${i + 25}`,
+          rawTime: null,
+          distM: null,
+          distCm: null,
+          totalCm: null,
+          status: 'PENDING',
+          updatedAt: now
+        });
+      }
+      return list;
+    }
 
-        // --- Form & Team Actions ---
-        function populateSelects() {
-            ['A', 'B'].forEach(field => {
-                const select = document.getElementById(`selectTeam${field}`);
-                const prev = select.value;
-                select.innerHTML = '';
-                teams.filter(t => t.field === field).forEach(t => {
-                    const opt = document.createElement('option');
-                    opt.value = t.id;
-                    opt.textContent = `${t.code} - ${t.name}${t.best ? ' ✓' : ''}`;
-                    select.appendChild(opt);
-                });
-                if (prev && [...select.options].some(o => o.value === prev)) {
-                    select.value = prev;
-                }
-            });
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.teams)) return parsed.teams;
         }
+      } catch (_) {}
+      return createInitialTeams();
+    }
 
-        window.onTeamSelectChange = function (field) {
-            const id = Number(document.getElementById(`selectTeam${field}`).value);
-            const team = teams.find(t => t.id === id);
-            if (!team) return;
-            document.getElementById(`summaryTeam${field}`).textContent = `${team.code} (${team.name})`;
-            document.getElementById(`summaryR1${field}`).textContent = team.run1 ? `R1: ${team.run1.distance.toFixed(2)}m/${team.run1.netTime.toFixed(3)}s` : 'R1: -';
-            document.getElementById(`summaryR2${field}`).textContent = team.run2 ? `R2: ${team.run2.distance.toFixed(2)}m/${team.run2.netTime.toFixed(3)}s` : 'R2: -';
-        };
+    let teams = loadState();
+    let currentTab = 'ALL';
+    let deviceRole = 'ALL';
+    let searchQuery = '';
 
-        window.selectRun = function (field, num) {
-            selectedRun[field] = num;
-            const b1 = document.getElementById(`btnRun${field}1`);
-            const b2 = document.getElementById(`btnRun${field}2`);
-            const activeClass = field === 'A'
-                ? 'py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-cyanTech/20 border-cyanTech text-cyanTech'
-                : 'py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-orangeTech/20 border-orangeTech text-orangeTech';
-            const idleClass = 'py-2 rounded-xl font-display font-bold border-2 text-xs transition bg-navy-950 border-slate-700 text-slate-400';
-            b1.className = num === 1 ? activeClass : idleClass;
-            b2.className = num === 2 ? activeClass : idleClass;
-            document.getElementById(`saveRunLabel${field}`).textContent = `RUN ${num}`;
-        };
+    // Timer state
+    let timerRunning = false;
+    let timerStartPerf = 0;
+    let elapsedMs = 0;
+    let rafId = null;
 
-        window.updateTeamName = async function (field) {
-            const id = Number(document.getElementById(`selectTeam${field}`).value);
-            const input = document.getElementById(`editName${field}`);
-            const newName = input.value.trim();
-            if (!newName) {
-                showToast('กรุณากรอกชื่อทีมใหม่ก่อนกดบันทึกชื่อ', 'error');
-                return;
-            }
-            const team = teams.find(t => t.id === id);
-            if (!team) return;
-            team.name = newName;
-            input.value = '';
-            try {
-                await saveTeamToCloud(team);
-                showToast(`อัปเดตชื่อ ${team.code} เป็น "${newName}" และซิงค์แล้ว`, 'success');
-            } catch (e) {
-                console.error(e);
-                showToast('บันทึกชื่อทีมไม่สำเร็จ', 'error');
-            }
-        };
+    function saveState(broadcast = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ teams, savedAt: Date.now() }));
+      } catch (_) {}
+      if (broadcast && bc) {
+        try { bc.postMessage({ type: 'SYNC_TEAMS', teams }); } catch (_) {}
+      }
+    }
 
-        window.saveResult = async function (field) {
-            window.stopTimer(field);
-            const id = Number(document.getElementById(`selectTeam${field}`).value);
-            const distVal = parseFloat(document.getElementById(`dist${field}`).value);
-            if (isNaN(distVal) || distVal < 0) {
-                showToast(`สนาม ${field}: กรุณาระบุระยะทางให้ถูกต้อง (≥ 0)`, 'error');
-                document.getElementById(`dist${field}`).focus();
-                return;
-            }
-
-            const rawTime = parseFloat((timers[field].elapsedMs / 1000).toFixed(3));
-            const penalty = parseFloat(getPenaltySeconds(field).toFixed(3));
-            const netTime = parseFloat((rawTime + penalty).toFixed(3));
-            const runNum = selectedRun[field];
-
-            const team = teams.find(t => t.id === id);
-            if (!team) return;
-
-            const record = { distance: distVal, rawTime, penalty, netTime };
-            if (runNum === 1) team.run1 = record;
-            else team.run2 = record;
-            team.best = computeBestRun(team);
-
-            try {
-                await saveTeamToCloud(team);
-                showToast(`บันทึก ${team.code} [RUN ${runNum}] สนาม ${field} สำเร็จ!\nระยะทาง: ${distVal.toFixed(2)}m | Net Time: ${netTime.toFixed(3)}s`, 'success');
-                document.getElementById(`dist${field}`).value = '';
-                document.getElementById(`pen${field}`).value = '0';
-                window.resetTimer(field);
-            } catch (e) {
-                console.error(e);
-                showToast('บันทึกผลไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
-            }
-        };
-
-        // --- Leaderboard & Stats ---
-        function getSortedTeams(list) {
-            return [...list].sort((a, b) => {
-                if (a.best && !b.best) return -1;
-                if (!a.best && b.best) return 1;
-                if (!a.best && !b.best) return a.id - b.id;
-                if (b.best.distance !== a.best.distance) return b.best.distance - a.best.distance;
-                return a.best.netTime - b.best.netTime;
-            });
+    if (bc) {
+      bc.onmessage = (e) => {
+        if (e.data && e.data.type === 'SYNC_TEAMS' && Array.isArray(e.data.teams)) {
+          mergeTeams(e.data.teams, false);
+          showToast('ซิงค์ข้อมูลอัตโนมัติจากแท็บอื่นแล้ว');
         }
+      };
+    }
 
-        function updateStats() {
-            const done = teams.filter(t => t.best !== null);
-            const doneA = done.filter(t => t.field === 'A').length;
-            const doneB = done.filter(t => t.field === 'B').length;
-            document.getElementById('statCompleted').textContent = done.length;
-            document.getElementById('statFieldA').textContent = doneA;
-            document.getElementById('statFieldB').textContent = doneB;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-2xl transition-all duration-300 z-50 border ${isError ? 'bg-rose-950 border-rose-500/60 text-rose-200' : 'bg-slate-900 border-cyan-500/50 text-cyan-100'}`;
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+    }
 
-            const sorted = getSortedTeams(done);
-            if (sorted.length > 0) {
-                const top = sorted[0];
-                document.getElementById('statLeader').textContent = `${top.code} - ${top.name}`;
-                document.getElementById('statLeaderScore').textContent = `${top.best.distance.toFixed(2)} m | ${top.best.netTime.toFixed(3)} s (สนาม ${top.field})`;
-            } else {
-                document.getElementById('statLeader').textContent = 'ยังไม่มีผลการแข่งขัน';
-                document.getElementById('statLeaderScore').textContent = '-';
-            }
+    function formatMs(ms) {
+      const totalSeconds = Math.max(0, ms) / 1000;
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = Math.floor(totalSeconds % 60);
+      const millis = Math.floor(Math.max(0, ms) % 1000);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(millis).padStart(3, '0')}`;
+    }
+
+    function formatSec(sec) {
+      if (sec === null || sec === undefined || Number.isNaN(sec)) return '--';
+      return Number(sec).toFixed(3);
+    }
+
+    function getNormalizedDistance() {
+      const mRaw = Math.max(0, parseFloat(document.getElementById('inputMeters').value) || 0);
+      const cmRaw = Math.max(0, parseFloat(document.getElementById('inputCm').value) || 0);
+      const totalCm = Number((mRaw * 100 + cmRaw).toFixed(1));
+      const m = Math.floor(totalCm / 100);
+      const cm = Number((totalCm % 100).toFixed(1));
+      return { m, cm, totalCm, totalM: totalCm / 100 };
+    }
+
+    function formatDistPair(totalCm) {
+      if (totalCm === null || totalCm === undefined || Number.isNaN(totalCm)) return '--';
+      const m = Math.floor(totalCm / 100);
+      const cm = Number((totalCm % 100).toFixed(1));
+      return `${m} m ${cm} cm`;
+    }
+
+    function updateTimerPreview() {
+      const rawSec = elapsedMs / 1000;
+      const dist = getNormalizedDistance();
+      document.getElementById('timerDisplay').textContent = formatMs(elapsedMs);
+      document.getElementById('previewRaw').textContent = rawSec.toFixed(3);
+      document.getElementById('previewDist').textContent = document.getElementById('chkDNF').checked
+        ? 'DNF'
+        : `${dist.m} m ${dist.cm} cm (${dist.totalM.toFixed(2)} m)`;
+      document.getElementById('totalCmDisplay').textContent = dist.totalCm.toFixed(1).replace(/\.0$/, '');
+      document.getElementById('totalMeterDecimalDisplay').textContent = dist.totalM.toFixed(2);
+    }
+
+    function timerTick() {
+      if (!timerRunning) return;
+      elapsedMs = performance.now() - timerStartPerf;
+      document.getElementById('timerDisplay').textContent = formatMs(elapsedMs);
+      document.getElementById('previewRaw').textContent = (elapsedMs / 1000).toFixed(3);
+      rafId = requestAnimationFrame(timerTick);
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('btnStartPause');
+      if (timerRunning) {
+        timerRunning = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        elapsedMs = performance.now() - timerStartPerf;
+        btn.innerHTML = '▶ ทำต่อ (Space)';
+        btn.className = 'py-3 px-4 rounded-xl font-bold text-sm sm:text-base bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition shadow-lg shadow-cyan-500/20';
+        updateTimerPreview();
+      } else {
+        timerRunning = true;
+        timerStartPerf = performance.now() - elapsedMs;
+        btn.innerHTML = '❚❚ หยุด (Space)';
+        btn.className = 'py-3 px-4 rounded-xl font-bold text-sm sm:text-base bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow-lg shadow-amber-500/20';
+        rafId = requestAnimationFrame(timerTick);
+      }
+    }
+
+    function resetTimer() {
+      timerRunning = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      elapsedMs = 0;
+      const btn = document.getElementById('btnStartPause');
+      btn.innerHTML = '▶ เริ่ม (Space)';
+      btn.className = 'py-3 px-4 rounded-xl font-bold text-sm sm:text-base bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition shadow-lg shadow-cyan-500/20';
+      updateTimerPreview();
+    }
+
+    function compareByRank(a, b) {
+      const aDone = a.status === 'DONE' && typeof a.totalCm === 'number';
+      const bDone = b.status === 'DONE' && typeof b.totalCm === 'number';
+      if (aDone && bDone) {
+        if (b.totalCm !== a.totalCm) return b.totalCm - a.totalCm; // Longer distance wins
+        const aTime = a.rawTime ?? Infinity;
+        const bTime = b.rawTime ?? Infinity;
+        return aTime - bTime; // Faster time breaks ties
+      }
+      if (aDone) return -1;
+      if (bDone) return 1;
+      const aOrder = a.status === 'DNF' ? 1 : 2;
+      const bOrder = b.status === 'DNF' ? 1 : 2;
+      return aOrder - bOrder;
+    }
+
+    function getRankMap() {
+      const finished = teams.filter(t => t.status === 'DONE' && typeof t.totalCm === 'number').slice().sort(compareByRank);
+      const map = {};
+      finished.forEach((t, idx) => { map[t.id] = idx + 1; });
+      return map;
+    }
+
+    function renderStats() {
+      const countA = teams.filter(t => t.field === 'A').length;
+      const countB = teams.filter(t => t.field === 'B').length;
+      const done = teams.filter(t => t.status === 'DONE' || t.status === 'DNF').length;
+      document.getElementById('statTotal').textContent = teams.length;
+      document.getElementById('statSplit').textContent = `สนาม A: ${countA} • สนาม B: ${countB}`;
+      document.getElementById('statDone').textContent = done;
+      document.getElementById('statPending').textContent = `รอลงสนาม: ${teams.length - done} ทีม`;
+
+      const bestA = teams.filter(t => t.field === 'A' && t.status === 'DONE' && t.totalCm !== null).sort(compareByRank)[0];
+      const bestB = teams.filter(t => t.field === 'B' && t.status === 'DONE' && t.totalCm !== null).sort(compareByRank)[0];
+
+      document.getElementById('statBestA').textContent = bestA ? formatDistPair(bestA.totalCm) : '-- m -- cm';
+      document.getElementById('statBestATeam').textContent = bestA ? `${bestA.id} • ${bestA.name} (${formatSec(bestA.rawTime)}s)` : 'ยังไม่มีผลระยะทาง';
+      document.getElementById('statBestB').textContent = bestB ? formatDistPair(bestB.totalCm) : '-- m -- cm';
+      document.getElementById('statBestBTeam').textContent = bestB ? `${bestB.id} • ${bestB.name} (${formatSec(bestB.rawTime)}s)` : 'ยังไม่มีผลระยะทาง';
+    }
+
+    function renderActiveTeamSelect() {
+      const sel = document.getElementById('activeTeamSelect');
+      const prev = sel.value;
+      const allowed = deviceRole === 'A' || deviceRole === 'B' ? teams.filter(t => t.field === deviceRole) : teams;
+      sel.innerHTML = allowed.map(t => `<option value="${t.id}" class="bg-slate-900">[${t.field}] ${t.id} — ${t.name}</option>`).join('');
+      if (allowed.some(t => t.id === prev)) {
+        sel.value = prev;
+      }
+      updateTimerTeamBadge();
+    }
+
+    function updateTimerTeamBadge() {
+      const sel = document.getElementById('activeTeamSelect');
+      const team = teams.find(t => t.id === sel.value);
+      const badge = document.getElementById('timerTeamBadge');
+      if (team) {
+        badge.textContent = `กำลังบันทึก: [${team.field}] ${team.id} — ${team.name}`;
+      } else {
+        badge.textContent = 'ยังไม่ได้เลือกทีม';
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('teamsTableBody');
+      const rankMap = getRankMap();
+      let filtered = teams.slice();
+
+      if (currentTab === 'A' || currentTab === 'B') {
+        filtered = filtered.filter(t => t.field === currentTab);
+      } else if (currentTab === 'RANK') {
+        filtered.sort(compareByRank);
+      }
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        filtered = filtered.filter(t =>
+          t.id.toLowerCase().includes(q) ||
+          t.name.toLowerCase().includes(q) ||
+          (t.org || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-8 text-slate-500">ไม่พบข้อมูลทีมที่ค้นหา</td></tr>`;
+        return;
+      }
+
+      const isBoard = deviceRole === 'BOARD';
+      tbody.innerHTML = filtered.map(t => {
+        const rank = rankMap[t.id] ? `#${rankMap[t.id]}` : '-';
+        const fieldBadge = t.field === 'A'
+          ? '<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono text-[11px]">A</span>'
+          : '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[11px]">B</span>';
+
+        let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[11px]">รอแข่ง</span>';
+        if (t.status === 'DONE') statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px]">เสร็จแล้ว</span>';
+        if (t.status === 'DNF') statusBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px]">DNF</span>';
+
+        const distDisplay = t.status === 'DNF' ? '<span class="text-rose-400">DNF</span>' : (t.totalCm !== null ? `<span class="text-emerald-300 font-bold">${formatDistPair(t.totalCm)}</span>` : '--');
+        const totalCmDisplay = t.status === 'DONE' && t.totalCm !== null ? `${Number(t.totalCm).toFixed(1).replace(/\.0$/, '')} cm` : '--';
+
+        const manageCell = isBoard ? '' : `
+          <td class="py-2.5 px-3 text-right whitespace-nowrap manage-col">
+            <button data-action="load" data-id="${t.id}" class="text-[11px] px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 mr-1">บันทึก</button>
+            <button data-action="delete" data-id="${t.id}" class="text-[11px] px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300">ลบ</button>
+          </td>`;
+
+        return `
+          <tr class="hover:bg-tech-card/70 transition">
+            <td class="py-2.5 px-3 font-mono font-bold ${rankMap[t.id] <= 3 ? 'text-amber-300' : 'text-slate-400'}">${rank}</td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-white">${t.id}</td>
+            <td class="py-2.5 px-3">${fieldBadge}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-100">${escapeHtml(t.name)}</td>
+            <td class="py-2.5 px-3 text-slate-400 hidden md:table-cell">${escapeHtml(t.org || '-')}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-200">${formatSec(t.rawTime)}</td>
+            <td class="py-2.5 px-3 text-right font-mono">${distDisplay}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-cyan-300">${totalCmDisplay}</td>
+            <td class="py-2.5 px-3 text-center">${statusBadge}</td>
+            ${manageCell}
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.manage-col').forEach(el => {
+        el.style.display = isBoard ? 'none' : '';
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderAll() {
+      renderStats();
+      renderActiveTeamSelect();
+      renderTable();
+      updateTimerPreview();
+    }
+
+    function mergeTeams(incoming, save = true) {
+      const map = new Map(teams.map(t => [t.id, t]));
+      let updatedCount = 0;
+      incoming.forEach(inc => {
+        if (!inc || !inc.id) return;
+        const cur = map.get(inc.id);
+        if (!cur || (inc.updatedAt || 0) >= (cur.updatedAt || 0)) {
+          map.set(inc.id, inc);
+          updatedCount++;
         }
+      });
+      teams = Array.from(map.values()).sort((a, b) => a.field.localeCompare(b.field) || a.id.localeCompare(b.id));
+      if (save) saveState(true);
+      renderAll();
+      return updatedCount;
+    }
 
-        window.setFieldFilter = function (f) {
-            leaderboardFieldFilter = f;
-            ['ALL', 'A', 'B'].forEach(key => {
-                const btn = document.getElementById(`filterField${key}`);
-                if (key === f) {
-                    btn.className = key === 'B'
-                        ? 'px-3 py-1.5 rounded-lg text-xs font-display font-bold transition bg-orangeTech text-navy-950'
-                        : 'px-3 py-1.5 rounded-lg text-xs font-display font-bold transition bg-cyanTech text-navy-950';
-                } else {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-display font-bold transition text-slate-400 hover:text-white';
-                }
-            });
-            window.renderTable();
-        };
+    function exportCSV() {
+      const rankMap = getRankMap();
+      const headers = ['อันดับ', 'รหัสทีม', 'สนาม', 'ชื่อทีม', 'หน่วยงาน/โรงเรียน', 'เวลา Run 1 (s)', 'เมตร (m)', 'เซนติเมตร (cm)', 'ระยะทางรวม (cm)', 'ระยะทางรวม (m)', 'สถานะ'];
+      const rows = teams.map(t => [
+        rankMap[t.id] || '',
+        t.id,
+        t.field,
+        t.name,
+        t.org || '',
+        t.rawTime !== null ? Number(t.rawTime).toFixed(3) : '',
+        t.distM !== null ? t.distM : '',
+        t.distCm !== null ? t.distCm : '',
+        t.totalCm !== null ? t.totalCm : '',
+        t.totalCm !== null ? (t.totalCm / 100).toFixed(2) : '',
+        t.status
+      ]);
 
-        window.renderTable = function () {
-            const search = document.getElementById('searchInput').value.trim().toLowerCase();
-            let list = teams;
-            if (leaderboardFieldFilter !== 'ALL') list = teams.filter(t => t.field === leaderboardFieldFilter);
+      const csv = '\uFEFF' + [headers, ...rows]
+        .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .join('\r\n');
 
-            const sorted = getSortedTeams(list);
-            const tbody = document.getElementById('leaderboardBody');
-            tbody.innerHTML = '';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `robot_competition_run1_distance_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');
+    }
 
-            let rankCounter = 0;
-            sorted.forEach(t => {
-                if (t.best) rankCounter++;
-                const rank = t.best ? rankCounter : null;
+    // Event Bindings
+    document.getElementById('btnStartPause').addEventListener('click', toggleTimer);
+    document.getElementById('btnResetTimer').addEventListener('click', resetTimer);
 
-                if (search && !t.code.toLowerCase().includes(search) && !t.name.toLowerCase().includes(search)) {
-                    return;
-                }
+    document.getElementById('btnApplyManual').addEventListener('click', () => {
+      const val = parseFloat(document.getElementById('manualTimeInput').value);
+      if (Number.isNaN(val) || val < 0) return showToast('กรุณากรอกเวลาเป็นตัวเลขที่ถูกต้อง', true);
+      if (timerRunning) toggleTimer();
+      elapsedMs = val * 1000;
+      updateTimerPreview();
+      showToast(`ตั้งค่าเวลา ${val.toFixed(3)} วินาทีแล้ว`);
+    });
 
-                let rowClass = 'hover:bg-navy-800/80 transition';
-                let rankBadge = '<span class="text-slate-500 font-mono">-</span>';
-                if (rank === 1) {
-                    rowClass = 'bg-amber-500/15 hover:bg-amber-500/20 border-l-4 border-amber-400';
-                    rankBadge = '<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-400 text-navy-950 font-display font-extrabold">1</span>';
-                } else if (rank === 2) {
-                    rowClass = 'bg-slate-400/15 hover:bg-slate-400/20 border-l-4 border-slate-300';
-                    rankBadge = '<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-300 text-navy-950 font-display font-extrabold">2</span>';
-                } else if (rank === 3) {
-                    rowClass = 'bg-orangeTech/15 hover:bg-orangeTech/20 border-l-4 border-orangeTech';
-                    rankBadge = '<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-orangeTech text-navy-950 font-display font-extrabold">3</span>';
-                } else if (rank) {
-                    rankBadge = `<span class="font-display font-bold text-slate-200">${rank}</span>`;
-                }
+    document.getElementById('inputMeters').addEventListener('input', updateTimerPreview);
+    document.getElementById('inputCm').addEventListener('input', updateTimerPreview);
 
-                const fieldBadge = t.field === 'A'
-                    ? '<span class="px-2 py-0.5 rounded text-[11px] font-display font-bold bg-cyanTech/15 text-cyanTech border border-cyanTech/40">A</span>'
-                    : '<span class="px-2 py-0.5 rounded text-[11px] font-display font-bold bg-orangeTech/15 text-orangeTech border border-orangeTech/40">B</span>';
+    document.querySelectorAll('.dist-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isM = btn.dataset.dist === 'm';
+        const delta = parseFloat(btn.dataset.delta);
+        const input = document.getElementById(isM ? 'inputMeters' : 'inputCm');
+        const nextVal = Math.max(0, (parseFloat(input.value) || 0) + delta);
+        input.value = nextVal;
+        updateTimerPreview();
+      });
+    });
 
-                const fmtRun = (r, num) => {
-                    if (!r) return '<span class="text-slate-600">-</span>';
-                    const isBest = t.best && t.best.runNum === num;
-                    const color = isBest ? 'text-cyanTech font-bold' : 'text-slate-400';
-                    return `<div class="font-mono text-xs ${color}">${r.distance.toFixed(2)}m / ${r.netTime.toFixed(3)}s${isBest ? ' ★' : ''}</div>
-                            <div class="text-[10px] text-slate-500 font-mono">(Raw ${r.rawTime.toFixed(3)} + Pen ${r.penalty.toFixed(1)})</div>`;
-                };
+    document.querySelectorAll('.quick-cm-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const addCm = parseFloat(btn.dataset.quickCm);
+        const cur = getNormalizedDistance();
+        const nextTotal = cur.totalCm + addCm;
+        document.getElementById('inputMeters').value = Math.floor(nextTotal / 100);
+        document.getElementById('inputCm').value = Number((nextTotal % 100).toFixed(1));
+        updateTimerPreview();
+      });
+    });
 
-                const statusBadge = t.best
-                    ? '<span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-display font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">แข่งแล้ว</span>'
-                    : '<span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-display font-semibold bg-navy-950 text-slate-400 border border-slate-700">รอลงสนาม</span>';
+    document.getElementById('btnClearDistance').addEventListener('click', () => {
+      document.getElementById('inputMeters').value = 0;
+      document.getElementById('inputCm').value = 0;
+      document.getElementById('chkDNF').checked = false;
+      updateTimerPreview();
+    });
 
-                const tr = document.createElement('tr');
-                tr.className = rowClass;
-                tr.innerHTML = `
-                    <td class="py-3 px-3 text-center">${rankBadge}</td>
-                    <td class="py-3 px-3 text-center">${fieldBadge}</td>
-                    <td class="py-3 px-3 text-center font-mono font-bold text-white">${t.code}</td>
-                    <td class="py-3 px-3 font-semibold text-white">${t.name}</td>
-                    <td class="py-3 px-3 text-right font-mono font-bold text-base ${t.best ? 'text-cyanTech' : 'text-slate-600'}">${t.best ? t.best.distance.toFixed(2) + ' m' : '-'}</td>
-                    <td class="py-3 px-3 text-right font-mono font-bold text-base ${t.best ? 'text-orangeTech' : 'text-slate-600'}">${t.best ? t.best.netTime.toFixed(3) + ' s' : '-'}</td>
-                    <td class="py-3 px-3 text-center">${fmtRun(t.run1, 1)}</td>
-                    <td class="py-3 px-3 text-center">${fmtRun(t.run2, 2)}</td>
-                    <td class="py-3 px-3 text-center">${statusBadge}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        };
+    document.getElementById('chkDNF').addEventListener('change', updateTimerPreview);
+    document.getElementById('activeTeamSelect').addEventListener('change', updateTimerTeamBadge);
 
-        // --- CSV Export (UTF-8 BOM) ---
-        window.exportCSV = function () {
-            const sorted = getSortedTeams(teams);
-            let csv = '\uFEFFอันดับ,สนาม,รหัสทีม,ชื่อทีม,ระยะทางดีที่สุด (ม.),Net Time ดีที่สุด (วิ.),รอบดีสุด,R1 ระยะทาง,R1 Raw,R1 Penalty,R1 Net,R2 ระยะทาง,R2 Raw,R2 Penalty,R2 Net,สถานะ\n';
-            sorted.forEach((t, idx) => {
-                const rank = t.best ? idx + 1 : '-';
-                const name = t.name.replace(/"/g, '""');
-                csv += `${rank},${t.field},${t.code},"${name}",${t.best ? t.best.distance.toFixed(2) : ''},${t.best ? t.best.netTime.toFixed(3) : ''},${t.best ? 'Run ' + t.best.runNum : ''},` +
-                       `${t.run1 ? t.run1.distance.toFixed(2) : ''},${t.run1 ? t.run1.rawTime.toFixed(3) : ''},${t.run1 ? t.run1.penalty.toFixed(3) : ''},${t.run1 ? t.run1.netTime.toFixed(3) : ''},` +
-                       `${t.run2 ? t.run2.distance.toFixed(2) : ''},${t.run2 ? t.run2.rawTime.toFixed(3) : ''},${t.run2 ? t.run2.penalty.toFixed(3) : ''},${t.run2 ? t.run2.netTime.toFixed(3) : ''},${t.best ? 'แข่งแล้ว' : 'รอลงสนาม'}\n`;
-            });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Obstacle_Robot_80Teams_${roomCode}_${new Date().toISOString().slice(0, 10)}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('ส่งออกไฟล์ CSV (รองรับภาษาไทยใน Excel) เรียบร้อยแล้ว', 'success');
-        };
+    document.getElementById('btnSaveResult').addEventListener('click', () => {
+      const id = document.getElementById('activeTeamSelect').value;
+      const team = teams.find(t => t.id === id);
+      if (!team) return showToast('กรุณาเลือกทีมก่อนบันทึก', true);
 
-        // --- Modal & Toast ---
-        window.openClearModal = function () {
-            document.getElementById('modalRoomCode').textContent = roomCode;
-            const m = document.getElementById('clearModal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        };
-        window.closeClearModal = function () {
-            const m = document.getElementById('clearModal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        };
-        window.confirmClearAll = async function () {
-            window.closeClearModal();
-            window.resetTimer('A');
-            window.resetTimer('B');
-            const fresh = createDefaultTeamsArray();
-            teams = fresh;
-            if (db && currentUser) {
-                setSyncBadge('syncing', 'RESETTING ROOM...');
-                try {
-                    const promises = fresh.map(t => setDoc(doc(getTeamsCollectionRef(roomCode), t.code), t));
-                    await Promise.all(promises);
-                    showToast(`รีเซ็ตข้อมูลห้อง ${roomCode} ทั้งหมด 80 ทีมเรียบร้อย`, 'info');
-                } catch (e) {
-                    console.error(e);
-                    showToast('รีเซ็ตข้อมูลบางส่วนไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
-                }
-            } else {
-                populateSelects();
-                onTeamSelectChange('A');
-                onTeamSelectChange('B');
-                updateStats();
-                renderTable();
-                showToast('รีเซ็ตข้อมูลเรียบร้อย (Local Mode)', 'info');
-            }
-        };
+      if (timerRunning) toggleTimer();
+      const isDnf = document.getElementById('chkDNF').checked;
+      const rawSec = Number((elapsedMs / 1000).toFixed(3));
+      const dist = getNormalizedDistance();
 
-        function showToast(msg, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-navy-900 border-emerald-400 text-emerald-300',
-                error: 'bg-navy-900 border-orangeTech text-orangeTech',
-                info: 'bg-navy-900 border-cyanTech text-cyanTech'
-            };
-            toast.className = `toast-enter pointer-events-auto rounded-xl px-4 py-3 border-l-4 shadow-2xl text-sm font-medium whitespace-pre-line ${styles[type] || styles.info}`;
-            toast.textContent = msg;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.25s ease';
-                setTimeout(() => toast.remove(), 250);
-            }, 3500);
+      team.rawTime = rawSec;
+      team.distM = isDnf ? null : dist.m;
+      team.distCm = isDnf ? null : dist.cm;
+      team.totalCm = isDnf ? null : dist.totalCm;
+      team.status = isDnf ? 'DNF' : 'DONE';
+      team.updatedAt = Date.now();
+
+      saveState(true);
+      renderAll();
+      showToast(`บันทึกผล ${team.id} (${isDnf ? 'DNF' : `${dist.m} m ${dist.cm} cm • ${rawSec.toFixed(3)}s`}) สำเร็จ`);
+    });
+
+    document.getElementById('deviceRole').addEventListener('change', (e) => {
+      deviceRole = e.target.value;
+      const timerSec = document.getElementById('timerSection');
+      if (deviceRole === 'BOARD') {
+        timerSec.classList.add('hidden');
+        setActiveTab('RANK');
+      } else {
+        timerSec.classList.remove('hidden');
+        if (deviceRole === 'A' || deviceRole === 'B') setActiveTab(deviceRole);
+      }
+      renderAll();
+    });
+
+    function setActiveTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === tab) {
+          b.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 text-slate-950 transition';
+        } else {
+          b.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
         }
+      });
+    }
 
-        // Boot
-        populateSelects();
-        onTeamSelectChange('A');
-        onTeamSelectChange('B');
-        updateStats();
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setActiveTab(btn.dataset.tab);
         renderTable();
-        initFirebase();
-    </script>
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderTable();
+    });
+
+    document.getElementById('teamsTableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      if (action === 'load') {
+        const team = teams.find(t => t.id === id);
+        if (!team) return;
+        document.getElementById('activeTeamSelect').value = id;
+        updateTimerTeamBadge();
+        elapsedMs = (team.rawTime || 0) * 1000;
+        document.getElementById('inputMeters').value = team.distM ?? 0;
+        document.getElementById('inputCm').value = team.distCm ?? 0;
+        document.getElementById('chkDNF').checked = team.status === 'DNF';
+        updateTimerPreview();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`โหลดข้อมูล ${team.id} ขึ้นหน้าบันทึกแล้ว`);
+      } else if (action === 'delete') {
+        teams = teams.filter(t => t.id !== id);
+        saveState(true);
+        renderAll();
+        showToast(`ลบทีม ${id} เรียบร้อยแล้ว`);
+      }
+    });
+
+    // Add Team Modal
+    const addModal = document.getElementById('addTeamModal');
+    document.getElementById('btnOpenAddTeam').addEventListener('click', () => { addModal.classList.remove('hidden'); addModal.classList.add('flex'); });
+    const closeAdd = () => { addModal.classList.add('hidden'); addModal.classList.remove('flex'); };
+    document.getElementById('closeAddModal').addEventListener('click', closeAdd);
+    document.getElementById('cancelAddTeam').addEventListener('click', closeAdd);
+
+    document.getElementById('confirmAddTeam').addEventListener('click', () => {
+      const field = document.getElementById('newTeamField').value;
+      const name = document.getElementById('newTeamName').value.trim();
+      const org = document.getElementById('newTeamOrg').value.trim();
+      if (!name) return showToast('กรุณากรอกชื่อทีม', true);
+
+      const nums = teams
+        .filter(t => t.field === field)
+        .map(t => parseInt(t.id.slice(1), 10))
+        .filter(n => !Number.isNaN(n));
+      const nextNum = (nums.length ? Math.max(...nums) : 0) + 1;
+      const newId = `${field}${String(nextNum).padStart(2, '0')}`;
+
+      teams.push({
+        id: newId,
+        field,
+        name,
+        org: org || '-',
+        rawTime: null,
+        distM: null,
+        distCm: null,
+        totalCm: null,
+        status: 'PENDING',
+        updatedAt: Date.now()
+      });
+      saveState(true);
+      renderAll();
+      document.getElementById('newTeamName').value = '';
+      document.getElementById('newTeamOrg').value = '';
+      closeAdd();
+      showToast(`เพิ่มทีม ${newId} (${name}) แล้ว`);
+    });
+
+    document.getElementById('btnResetDemoData').addEventListener('click', () => {
+      teams = createInitialTeams();
+      saveState(true);
+      resetTimer();
+      document.getElementById('inputMeters').value = 0;
+      document.getElementById('inputCm').value = 0;
+      document.getElementById('chkDNF').checked = false;
+      renderAll();
+      showToast('รีเซ็ตข้อมูลเริ่มต้น 50 ทีม (A:25, B:25) แล้ว');
+    });
+
+    // Multi-device Sync Modal
+    const syncModal = document.getElementById('syncModal');
+    document.getElementById('btnSyncModal').addEventListener('click', () => { syncModal.classList.remove('hidden'); syncModal.classList.add('flex'); });
+    document.getElementById('closeSyncModal').addEventListener('click', () => { syncModal.classList.add('hidden'); syncModal.classList.remove('flex'); });
+
+    document.getElementById('btnCopySyncCode').addEventListener('click', () => {
+      const payload = JSON.stringify({ teams, exportedAt: Date.now() });
+      const ta = document.getElementById('syncTextArea');
+      ta.value = payload;
+      ta.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).catch(() => document.execCommand('copy'));
+        } else {
+          document.execCommand('copy');
+        }
+        showToast('คัดลอกโค้ดซิงค์แล้ว ส่งให้เครื่องอื่นวางเพื่อรวมข้อมูลได้');
+      } catch (_) {
+        showToast('แสดงโค้ดในช่องข้อความแล้ว กดคัดลอกได้เลย');
+      }
+    });
+
+    document.getElementById('btnDownloadJSON').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ teams, exportedAt: Date.now() }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `robotrack_sync_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ JSON สำหรับซิงค์แล้ว');
+    });
+
+    document.getElementById('inputImportJSON').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.teams;
+          if (!Array.isArray(list)) throw new Error('invalid');
+          const count = mergeTeams(list, true);
+          showToast(`นำเข้าและรวมข้อมูลสำเร็จ (${count} รายการ)`);
+        } catch (_) {
+          showToast('ไฟล์ JSON ไม่ถูกต้อง', true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnMergeSync').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('syncTextArea').value.trim());
+        const list = Array.isArray(parsed) ? parsed : parsed.teams;
+        if (!Array.isArray(list)) throw new Error('invalid');
+        const count = mergeTeams(list, true);
+        showToast(`รวมข้อมูลข้ามเครื่องสำเร็จ (${count} รายการ)`);
+        syncModal.classList.add('hidden');
+        syncModal.classList.remove('flex');
+      } catch (_) {
+        showToast('โค้ดซิงค์ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', true);
+      }
+    });
+
+    document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+
+    // Keyboard shortcut: Space to Start/Pause timer (when not typing in inputs)
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        toggleTimer();
+      }
+    });
+
+    // Init
+    renderAll();
+  </script>
 </body>
 </html>
